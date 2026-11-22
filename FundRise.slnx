@@ -1,5 +1,0 @@
-<Solution>
-  <Project Path="FundRise.Core/FundRise.Core.csproj" />
-  <Project Path="FundRise.Infra/FundRise.Infra.csproj" />
-  <Project Path="FundRise/FundRise.Api.csproj" />
-</Solution>
