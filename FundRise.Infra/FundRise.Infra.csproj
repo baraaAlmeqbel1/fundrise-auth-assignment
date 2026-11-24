@@ -23,5 +23,7 @@
 	<ItemGroup>
 		<ProjectReference Include="..\FundRise.Core\FundRise.Core.csproj" />
 	</ItemGroup>
-
+<ItemGroup>
+  <FrameworkReference Include="Microsoft.AspNetCore.App" />
+</ItemGroup>
 </Project>

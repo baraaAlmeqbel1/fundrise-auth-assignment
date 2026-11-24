@@ -67,10 +67,16 @@ namespace FundRise.Api.Controllers
                 return Unauthorized(new { message = "Your account is deactivated." });
 
             var token = _tokenService.CreateToken(user, user.Role.Name);
-            var expiresAt = DateTime.UtcNow.AddMinutes(
-                double.Parse(HttpContext.RequestServices
-                    .GetRequiredService<IConfiguration>()["JwtSettings:ExpiryMinutes"]!));
+            var configuration = HttpContext.RequestServices
+      .GetRequiredService<IConfiguration>();
 
+            var expiryValue = configuration["JwtSettings:ExpiryMinutes"];
+
+            var expiryMinutes = double.TryParse(expiryValue, out var minutes)
+                ? minutes
+                : 60;
+
+            var expiresAt = DateTime.UtcNow.AddMinutes(expiryMinutes);
             return Ok(new
             {
                 token,
