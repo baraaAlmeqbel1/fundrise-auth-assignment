@@ -27,4 +27,8 @@
 		<ProjectReference Include="..\FundRise.Infra\FundRise.Infra.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Folder Include="wwwroot\Upload\Profile-photo\" />
+	</ItemGroup>
+
 </Project>
