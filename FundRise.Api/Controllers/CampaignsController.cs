@@ -1,5 +1,5 @@
 ﻿using System.Security.Claims;
-using FundRise.Api.DTOs.Campaigns;
+using FundRise.Core.DTOs;
 using FundRise.Core.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

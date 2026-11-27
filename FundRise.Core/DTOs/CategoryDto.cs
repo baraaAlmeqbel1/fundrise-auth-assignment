@@ -1,4 +1,4 @@
-﻿namespace FundRise.Api.DTOs.Categories
+﻿namespace FundRise.Core.DTOs
 {
     public class CategoryDto
     {
