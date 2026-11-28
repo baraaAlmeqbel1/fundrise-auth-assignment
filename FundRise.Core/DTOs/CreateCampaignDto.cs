@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace FundRise.Api.DTOs.Campaigns;
+namespace FundRise.Core.DTOs;
 
 public class CreateCampaignDto
 {

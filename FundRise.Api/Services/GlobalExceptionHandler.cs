@@ -28,6 +28,15 @@ namespace FundRise.Api.Services
                 ConflictException =>
                     (StatusCodes.Status409Conflict, exception.Message),
 
+                ForbiddenException =>
+                    (StatusCodes.Status403Forbidden, exception.Message),
+
+                BadRequestException =>
+                    (StatusCodes.Status400BadRequest, exception.Message),
+
+                ArgumentException =>
+                    (StatusCodes.Status400BadRequest, exception.Message),
+
                 _ =>
                     (StatusCodes.Status500InternalServerError,
                      "An unexpected error occurred.")

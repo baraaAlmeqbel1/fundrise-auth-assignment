@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace FundRise.Api.DTOs.Categories
+namespace FundRise.Core.DTOs
 {
-    public class UpdateCategoryDto
+    public class CreateCategoryDto
     {
         [Required(ErrorMessage = "Category name is required.")]
         [MaxLength(100, ErrorMessage = "Category name cannot exceed 100 characters.")]
