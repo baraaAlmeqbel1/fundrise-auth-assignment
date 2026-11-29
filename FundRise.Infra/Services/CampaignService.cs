@@ -1,14 +1,16 @@
 ﻿using FundRise.Core.Entities;
+using FundRise.Core.DTOs;
 using FundRise.Core.Enums;
 using FundRise.Core.Interfaces;
 using FundRise.Infra.Data;
 using Microsoft.EntityFrameworkCore;
+using System.Linq;
 
 namespace FundRise.Infra.Services
 {
     public class CampaignService : ICampaignService
     {
-        private readonly AppDbContext _context; 
+        private readonly AppDbContext _context;
 
         public CampaignService(AppDbContext context)
         {
@@ -62,6 +64,148 @@ namespace FundRise.Infra.Services
             await _context.SaveChangesAsync();
 
             return (true, null, campaign);
+        }
+
+        public async Task<PagedResultDto<CampaignDto>> GetPublicCampaignsAsync(CampaignQueryParamsDto queryParams)
+        {
+            var query = _context.Campaigns
+                .AsNoTracking()
+                .Include(c => c.Category)
+                .Where(c => c.Status == CampaignStatus.Live ||
+                            c.Status == CampaignStatus.Successful ||
+                            c.Status == CampaignStatus.Failed)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(queryParams.SearchTerm))
+            {
+                var term = queryParams.SearchTerm.Trim().ToLower();
+                query = query.Where(c => c.Title.ToLower().Contains(term) ||
+                                         c.Summary.ToLower().Contains(term));
+            }
+
+            if (queryParams.CategoryId.HasValue && queryParams.CategoryId > 0)
+            {
+                query = query.Where(c => c.CategoryId == queryParams.CategoryId.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(queryParams.Status))
+            {
+                if (Enum.TryParse<CampaignStatus>(queryParams.Status, true, out var status))
+                {
+                    query = query.Where(c => c.Status == status);
+                }
+            }
+
+            if (queryParams.EndingSoon)
+            {
+                var now = DateTime.UtcNow;
+                var in48Hours = now.AddHours(48);
+                query = query.Where(c => c.Status == CampaignStatus.Live &&
+                                         c.EndDate >= now &&
+                                         c.EndDate <= in48Hours);
+            }
+
+            query = queryParams.SortBy?.ToLower() switch
+            {
+                "most_funded" => query.OrderByDescending(c => c.RaisedAmount),
+                "ending_soon" => query.OrderBy(c => c.EndDate),
+                _ => query.OrderByDescending(c => c.CreatedAt)
+            };
+
+            var totalCount = await query.CountAsync();
+
+            var items = await query
+                .Skip((queryParams.PageNumber - 1) * queryParams.PageSize)
+                .Take(queryParams.PageSize)
+                .Select(c => new CampaignDto
+                {
+                    Id = c.Id,
+                    OwnerId = c.OwnerId,
+                    CategoryId = c.CategoryId,
+                    CategoryName = c.Category.Name,
+                    Title = c.Title,
+                    Summary = c.Summary,
+                    Story = c.Story,
+                    Goal = c.Goal,
+                    RaisedAmount = c.RaisedAmount,
+                    BackersCount = c.BackersCount,
+                    DurationDays = c.DurationDays,
+                    CoverImageUrl = c.CoverImageUrl ?? string.Empty,
+                    Status = c.Status.ToString(),
+                    CreatedAt = c.CreatedAt
+                })
+                .ToListAsync();
+
+            return new PagedResultDto<CampaignDto>
+            {
+                TotalCount = totalCount,
+                PageNumber = queryParams.PageNumber,
+                PageSize = queryParams.PageSize,
+                Items = items
+            };
+        }
+
+ 
+        public async Task<CampaignDetailsDto?> GetCampaignDetailsAsync(int campaignId)
+        {
+            var campaign = await _context.Campaigns
+                .AsNoTracking()
+                .Include(c => c.Category)
+                .Include(c => c.Owner)
+                .Include(c => c.RewardTiers)
+                .Include(c => c.Updates)
+                .FirstOrDefaultAsync(c => c.Id == campaignId);
+
+            if (campaign == null) return null;
+
+            // حساب الأيام المتبقية
+            var daysLeft = campaign.EndDate.HasValue
+                ? (int)Math.Max((campaign.EndDate.Value - DateTime.UtcNow).TotalDays, 0)
+                : 0;
+
+            // حساب نسبة التمويل
+            var percentFunded = campaign.Goal > 0
+                ? (double)(campaign.RaisedAmount / campaign.Goal) * 100
+                : 0;
+
+            return new CampaignDetailsDto
+            {
+                Id = campaign.Id,
+                OwnerId = campaign.OwnerId,
+                OwnerName = campaign.Owner.FullName,
+                CategoryId = campaign.CategoryId,
+                CategoryName = campaign.Category.Name,
+                Title = campaign.Title,
+                Summary = campaign.Summary,
+                Story = campaign.Story,
+                CoverImageUrl = campaign.CoverImageUrl ?? string.Empty,
+                Goal = campaign.Goal,
+                RaisedAmount = campaign.RaisedAmount,
+                BackersCount = campaign.BackersCount,
+                Status = campaign.Status.ToString(),
+                EndDate = campaign.EndDate,
+                DaysLeft = daysLeft,
+                PercentFunded = Math.Round(percentFunded, 2),
+                RewardTiers = campaign.RewardTiers.Select(t => new RewardTierDto
+                {
+                    Id = t.Id,
+                    CampaignId = t.CampaignId,
+                    Title = t.Title,
+                    Description = t.Description,
+                    MinAmount = t.MinAmount,
+                    Limit = t.Limit,
+                    ClaimedCount = t.ClaimedCount,
+                    RemainingCount = t.Limit.HasValue ? Math.Max(t.Limit.Value - t.ClaimedCount, 0) : null
+                }).ToList(),
+                Updates = campaign.Updates.OrderByDescending(u => u.CreatedAt).Select(u => new CampaignUpdateDto
+                {
+                    Id = u.Id,
+                    Title = u.Title,
+                    Text = u.Text,
+                    ImageUrl = u.ImageUrl,
+                    CreatedAt = u.CreatedAt
+                }).ToList()
+            };
         }
     }
 }
