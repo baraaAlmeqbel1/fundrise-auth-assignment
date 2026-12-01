@@ -1,9 +1,11 @@
-﻿using FundRise.Core.Entities;
+﻿using FundRise.Core.DTOs;
+using FundRise.Core.Entities;
 
 namespace FundRise.Core.Interfaces
 {
     public interface ICampaignService
     {
+        Task<PagedResultDto<CampaignDto>> GetPublicCampaignsAsync(CampaignQueryParamsDto queryParams);
         Task<(bool Success, string? Error, Campaign? Data)> CreateAsync(
             int ownerId,
             string title,

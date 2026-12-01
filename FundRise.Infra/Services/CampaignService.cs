@@ -1,4 +1,5 @@
 ﻿using FundRise.Core.Entities;
+using FundRise.Core.DTOs;
 using FundRise.Core.Enums;
 using FundRise.Core.Interfaces;
 using FundRise.Infra.Data;
@@ -8,7 +9,7 @@ namespace FundRise.Infra.Services
 {
     public class CampaignService : ICampaignService
     {
-        private readonly AppDbContext _context; 
+        private readonly AppDbContext _context;
 
         public CampaignService(AppDbContext context)
         {
@@ -63,5 +64,85 @@ namespace FundRise.Infra.Services
 
             return (true, null, campaign);
         }
+
+        public async Task<PagedResultDto<CampaignDto>> GetPublicCampaignsAsync(CampaignQueryParamsDto queryParams)
+        {
+            var query = _context.Campaigns
+                .AsNoTracking()
+                .Include(c => c.Category)
+                .Where(c => c.Status == CampaignStatus.Live ||
+                            c.Status == CampaignStatus.Successful ||
+                            c.Status == CampaignStatus.Failed)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(queryParams.SearchTerm))
+            {
+                var term = queryParams.SearchTerm.Trim().ToLower();
+                query = query.Where(c => c.Title.ToLower().Contains(term) ||
+                                         c.Summary.ToLower().Contains(term));
+            }
+
+            if (queryParams.CategoryId.HasValue && queryParams.CategoryId > 0)
+            {
+                query = query.Where(c => c.CategoryId == queryParams.CategoryId.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(queryParams.Status))
+            {
+                if (Enum.TryParse<CampaignStatus>(queryParams.Status, true, out var status))
+                {
+                    query = query.Where(c => c.Status == status);
+                }
+            }
+
+            if (queryParams.EndingSoon)
+            {
+                var now = DateTime.UtcNow;
+                var in48Hours = now.AddHours(48);
+                query = query.Where(c => c.Status == CampaignStatus.Live &&
+                                         c.EndDate >= now &&
+                                         c.EndDate <= in48Hours);
+            }
+
+            query = queryParams.SortBy?.ToLower() switch
+            {
+                "most_funded" => query.OrderByDescending(c => c.RaisedAmount),
+                "ending_soon" => query.OrderBy(c => c.EndDate),
+                _ => query.OrderByDescending(c => c.CreatedAt)
+            };
+
+            var totalCount = await query.CountAsync();
+
+            var items = await query
+                .Skip((queryParams.PageNumber - 1) * queryParams.PageSize)
+                .Take(queryParams.PageSize)
+                .Select(c => new CampaignDto
+                {
+                    Id = c.Id,
+                    OwnerId = c.OwnerId,
+                    CategoryId = c.CategoryId,
+                    CategoryName = c.Category.Name,
+                    Title = c.Title,
+                    Summary = c.Summary,
+                    Story = c.Story,
+                    Goal = c.Goal,
+                    RaisedAmount = c.RaisedAmount,
+                    BackersCount = c.BackersCount,
+                    DurationDays = c.DurationDays,
+                    CoverImageUrl = c.CoverImageUrl ?? string.Empty,
+                    Status = c.Status.ToString(),
+                    CreatedAt = c.CreatedAt
+                })
+                .ToListAsync();
+
+            return new PagedResultDto<CampaignDto>
+            {
+                TotalCount = totalCount,
+                PageNumber = queryParams.PageNumber,
+                PageSize = queryParams.PageSize,
+                Items = items
+            };
+        }
+       
     }
 }

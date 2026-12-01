@@ -8,7 +8,7 @@ namespace FundRise.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(Roles = "CampaignOwner")]
+    [Authorize(Roles = "CampaignOwner")] 
     public class CampaignsController : ControllerBase
     {
         private readonly ICampaignService _campaignService;
@@ -61,5 +61,19 @@ namespace FundRise.Api.Controllers
 
             return CreatedAtAction(nameof(Create), new { id = response.Id }, response);
         }
+
+        
+        [HttpGet]
+        [AllowAnonymous] 
+        public async Task<ActionResult<PagedResultDto<CampaignDto>>> GetPublicCampaigns([FromQuery] CampaignQueryParamsDto queryParams)
+        {
+            if (queryParams.PageNumber < 1) queryParams.PageNumber = 1;
+            if (queryParams.PageSize < 1) queryParams.PageSize = 10;
+            if (queryParams.PageSize > 50) queryParams.PageSize = 50;
+
+            var result = await _campaignService.GetPublicCampaignsAsync(queryParams);
+            return Ok(result);
+        }
+      
     }
 }
