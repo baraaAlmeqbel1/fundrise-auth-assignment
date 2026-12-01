@@ -10,7 +10,6 @@ namespace FundRise.Core.Interfaces
             int ownerId, string title, string summary, string story,
             int categoryId, decimal goal, int durationDays, string coverImageUrl);
 
-        Task<PagedResultDto<CampaignDto>> GetPublicCampaignsAsync(CampaignQueryParamsDto queryParams); 
 
         
         Task<CampaignDetailsDto?> GetCampaignDetailsAsync(int campaignId);
