@@ -4,6 +4,7 @@ using FundRise.Core.Enums;
 using FundRise.Core.Interfaces;
 using FundRise.Infra.Data;
 using Microsoft.EntityFrameworkCore;
+using System.Linq;
 
 namespace FundRise.Infra.Services
 {
@@ -143,6 +144,64 @@ namespace FundRise.Infra.Services
                 Items = items
             };
         }
-       
+public async Task<CampaignDetailsDto?> GetCampaignDetailsAsync(int campaignId)
+        {
+            var campaign = await _context.Campaigns
+                .AsNoTracking()
+                .Include(c => c.Category)
+                .Include(c => c.Owner)
+                .Include(c => c.RewardTiers)
+                .Include(c => c.Updates)
+                .FirstOrDefaultAsync(c => c.Id == campaignId);
+
+            if (campaign == null) return null;
+
+            var daysLeft = campaign.EndDate.HasValue
+                ? (int)Math.Max((campaign.EndDate.Value - DateTime.UtcNow).TotalDays, 0)
+                : 0;
+
+            var percentFunded = campaign.Goal > 0
+                ? (double)(campaign.RaisedAmount / campaign.Goal) * 100
+                : 0;
+
+            return new CampaignDetailsDto
+            {
+                Id = campaign.Id,
+                OwnerId = campaign.OwnerId,
+                OwnerName = campaign.Owner.FullName,
+                CategoryId = campaign.CategoryId,
+                CategoryName = campaign.Category.Name,
+                Title = campaign.Title,
+                Summary = campaign.Summary,
+                Story = campaign.Story,
+                CoverImageUrl = campaign.CoverImageUrl ?? string.Empty,
+                Goal = campaign.Goal,
+                RaisedAmount = campaign.RaisedAmount,
+                BackersCount = campaign.BackersCount,
+                Status = campaign.Status.ToString(),
+                EndDate = campaign.EndDate,
+                DaysLeft = daysLeft,
+                PercentFunded = Math.Round(percentFunded, 2),
+                RewardTiers = campaign.RewardTiers.Select(t => new RewardTierDto
+                {
+                    Id = t.Id,
+                    CampaignId = t.CampaignId,
+                    Title = t.Title,
+                    Description = t.Description,
+                    MinAmount = t.MinAmount,
+                    Limit = t.Limit,
+                    ClaimedCount = t.ClaimedCount,
+                    RemainingCount = t.Limit.HasValue ? Math.Max(t.Limit.Value - t.ClaimedCount, 0) : null
+                }).ToList(),
+                Updates = campaign.Updates.OrderByDescending(u => u.CreatedAt).Select(u => new CampaignUpdateDto
+                {
+                    Id = u.Id,
+                    Title = u.Title,
+                    Text = u.Text,
+                    ImageUrl = u.ImageUrl,
+                    CreatedAt = u.CreatedAt
+                }).ToList()
+            };
+        }
     }
 }
