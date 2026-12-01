@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using FundRise.Core.DTOs;
 using FundRise.Core.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -8,7 +8,7 @@ namespace FundRise.Api.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(Roles = "CampaignOwner")] 
+    [Authorize(Roles = "CampaignOwner")]
     public class CampaignsController : ControllerBase
     {
         private readonly ICampaignService _campaignService;
@@ -62,9 +62,8 @@ namespace FundRise.Api.Controllers
             return CreatedAtAction(nameof(Create), new { id = response.Id }, response);
         }
 
-       
         [HttpGet]
-        [AllowAnonymous] 
+        [AllowAnonymous]
         public async Task<ActionResult<PagedResultDto<CampaignDto>>> GetPublicCampaigns([FromQuery] CampaignQueryParamsDto queryParams)
         {
             if (queryParams.PageNumber < 1) queryParams.PageNumber = 1;

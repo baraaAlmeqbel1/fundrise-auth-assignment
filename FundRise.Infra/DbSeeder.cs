@@ -13,24 +13,20 @@ namespace FundRise.Infra
     {
         public static async Task SeedAsync(AppDbContext context)
         {
-            if (await context.Roles.AnyAsync() || await context.Users.AnyAsync())
+            // إذا في حملات، يعني الداتا نزلت، اطلع
+            if (await context.Campaigns.AnyAsync())
                 return;
-            var roles = new List<Role>
-            {
-                new Role { Name = "Admin" },
-                new Role { Name = "CampaignOwner" },
-                new Role { Name = "Backer" }
-            };
-            await context.Roles.AddRangeAsync(roles);
-            await context.SaveChangesAsync();
 
-            var adminRoleId = roles.First(r => r.Name == "Admin").Id;
-            var ownerRoleId = roles.First(r => r.Name == "CampaignOwner").Id;
-            var backerRoleId = roles.First(r => r.Name == "Backer").Id;
+            // 1. جلب الأدوار (لأنها نزلت مع الـ Migration)
+            var adminRoleId = await context.Roles.Where(r => r.Name == "Admin").Select(r => r.Id).FirstAsync();
+            var ownerRoleId = await context.Roles.Where(r => r.Name == "CampaignOwner").Select(r => r.Id).FirstAsync();
+            var backerRoleId = await context.Roles.Where(r => r.Name == "Backer").Select(r => r.Id).FirstAsync();
 
+            // 2. إضافة المستخدمين
             var passwordHasher = new Microsoft.AspNetCore.Identity.PasswordHasher<User>();
             var seedUser = new User();
             string defaultPasswordHash = passwordHasher.HashPassword(seedUser, "Password123!");
+
             var admin = new User { FullName = "System Admin", Email = "admin@fundrise.com", PhoneNumber = "0790000000", PasswordHash = defaultPasswordHash, RoleId = adminRoleId };
             var owner1 = new User { FullName = "Ahmad Owner", Email = "ahmad@test.com", PhoneNumber = "0791111111", PasswordHash = defaultPasswordHash, RoleId = ownerRoleId, OwnerSince = DateTime.UtcNow.AddDays(-60) };
             var owner2 = new User { FullName = "Sara Owner", Email = "sara@test.com", PhoneNumber = "0792222222", PasswordHash = defaultPasswordHash, RoleId = ownerRoleId, OwnerSince = DateTime.UtcNow.AddDays(-50) };
@@ -46,17 +42,10 @@ namespace FundRise.Infra
             await context.Users.AddRangeAsync(backers);
             await context.SaveChangesAsync();
 
-            var categories = new List<Category>
-            {
-                new Category { Name = "Community" },
-                new Category { Name = "Education" },
-                new Category { Name = "Health" },
-                new Category { Name = "Environment" },
-                new Category { Name = "Technology" }
-            };
-            await context.Categories.AddRangeAsync(categories);
-            await context.SaveChangesAsync();
+            // 3. جلب الفئات (لأنها نزلت مع الـ Migration)
+            var categories = await context.Categories.OrderBy(c => c.Id).ToListAsync();
 
+            // 4. إضافة الحملات
             var campaigns = new List<Campaign>
             {
                 new Campaign { OwnerId = owner1.Id, CategoryId = categories[0].Id, Title = "Community Park Cleanup", Summary = "Help us clean the local park.", Story = "Full story here...", Goal = 5000, DurationDays = 30, Status = CampaignStatus.Live, LaunchedAt = DateTime.UtcNow.AddDays(-10), EndDate = DateTime.UtcNow.AddDays(20) },
@@ -73,6 +62,7 @@ namespace FundRise.Infra
             await context.Campaigns.AddRangeAsync(campaigns);
             await context.SaveChangesAsync();
 
+            // 5. إضافة المكافآت
             var tiers = new List<RewardTier>
             {
                 new RewardTier { CampaignId = campaigns[0].Id, Title = "Bronze", Description = "Thank you email", MinAmount = 10, Limit = 100, ClaimedCount = 5 },
@@ -83,6 +73,7 @@ namespace FundRise.Infra
             await context.RewardTiers.AddRangeAsync(tiers);
             await context.SaveChangesAsync();
 
+            // 6. إضافة التبرعات
             var random = new Random();
             var pledges = new List<Pledge>();
 

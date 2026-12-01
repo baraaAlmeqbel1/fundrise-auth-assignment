@@ -144,9 +144,7 @@ namespace FundRise.Infra.Services
                 Items = items
             };
         }
-
- 
-        public async Task<CampaignDetailsDto?> GetCampaignDetailsAsync(int campaignId)
+public async Task<CampaignDetailsDto?> GetCampaignDetailsAsync(int campaignId)
         {
             var campaign = await _context.Campaigns
                 .AsNoTracking()
@@ -158,12 +156,10 @@ namespace FundRise.Infra.Services
 
             if (campaign == null) return null;
 
-            // حساب الأيام المتبقية
             var daysLeft = campaign.EndDate.HasValue
                 ? (int)Math.Max((campaign.EndDate.Value - DateTime.UtcNow).TotalDays, 0)
                 : 0;
 
-            // حساب نسبة التمويل
             var percentFunded = campaign.Goal > 0
                 ? (double)(campaign.RaisedAmount / campaign.Goal) * 100
                 : 0;
