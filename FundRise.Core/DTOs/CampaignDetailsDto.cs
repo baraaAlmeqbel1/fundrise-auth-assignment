@@ -1,4 +1,6 @@
-﻿namespace FundRise.Core.DTOs
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace FundRise.Core.DTOs
 {
     public class CampaignDetailsDto
     {
@@ -28,6 +30,28 @@
         public string Title { get; set; } = string.Empty;
         public string Text { get; set; } = string.Empty;
         public string? ImageUrl { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+    public class CreateCampaignUpdateDto
+    {
+        [Required]
+        [MaxLength(150)]
+        public string Title { get; set; } = string.Empty;
+
+        [Required]
+        public string Text { get; set; } = string.Empty;
+
+        [MaxLength(500)]
+        public string? ImageUrl { get; set; }
+    }
+
+    public class NotificationDto
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public string? Link { get; set; }
+        public bool IsRead { get; set; }
         public DateTime CreatedAt { get; set; }
     }
 }
