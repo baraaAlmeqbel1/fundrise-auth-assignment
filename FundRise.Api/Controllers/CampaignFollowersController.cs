@@ -1,4 +1,5 @@
-﻿using System.Security.Claims;
+﻿
+using System.Security.Claims;
 using FundRise.Core.DTOs;
 using FundRise.Core.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -13,7 +14,8 @@ namespace FundRise.Api.Controllers
     {
         private readonly ICampaignFollowerService _followerService;
 
-        public CampaignFollowersController(ICampaignFollowerService followerService)
+        public CampaignFollowersController(
+            ICampaignFollowerService followerService)
         {
             _followerService = followerService;
         }
@@ -22,15 +24,43 @@ namespace FundRise.Api.Controllers
         public async Task<IActionResult> Follow(int campaignId)
         {
             var userId = GetCurrentUserId();
+
             if (userId is null)
             {
-                return Unauthorized(new { message = "Invalid user identifier." });
+                return Unauthorized(new
+                {
+                    message = "Invalid user identifier."
+                });
             }
 
-            var result = await _followerService.FollowAsync(userId.Value, campaignId);
+            var result = await _followerService.FollowAsync(
+                userId.Value,
+                campaignId);
+
             if (!result.Success)
             {
-                return NotFound(new { message = result.Error ?? "Unable to follow campaign." });
+                if (result.Error == "Campaign not found.")
+                {
+                    return NotFound(new
+                    {
+                        message = result.Error
+                    });
+                }
+
+                if (result.Error == "You are already following this campaign.")
+                {
+                    return Conflict(new
+                    {
+                        campaignId,
+                        isFollowing = result.IsFollowing,
+                        message = result.Error
+                    });
+                }
+
+                return BadRequest(new
+                {
+                    message = result.Error ?? "Unable to follow campaign."
+                });
             }
 
             return Ok(new
@@ -45,15 +75,25 @@ namespace FundRise.Api.Controllers
         public async Task<IActionResult> Unfollow(int campaignId)
         {
             var userId = GetCurrentUserId();
+
             if (userId is null)
             {
-                return Unauthorized(new { message = "Invalid user identifier." });
+                return Unauthorized(new
+                {
+                    message = "Invalid user identifier."
+                });
             }
 
-            var result = await _followerService.UnfollowAsync(userId.Value, campaignId);
+            var result = await _followerService.UnfollowAsync(
+                userId.Value,
+                campaignId);
+
             if (!result.Success)
             {
-                return NotFound(new { message = result.Error ?? "Unable to unfollow campaign." });
+                return NotFound(new
+                {
+                    message = result.Error ?? "Unable to unfollow campaign."
+                });
             }
 
             return Ok(new
@@ -68,19 +108,30 @@ namespace FundRise.Api.Controllers
         public async Task<ActionResult<List<CampaignDto>>> GetFollowedCampaigns()
         {
             var userId = GetCurrentUserId();
+
             if (userId is null)
             {
-                return Unauthorized(new { message = "Invalid user identifier." });
+                return Unauthorized(new
+                {
+                    message = "Invalid user identifier."
+                });
             }
 
-            var campaigns = await _followerService.GetFollowedCampaignsAsync(userId.Value);
+            var campaigns = await _followerService
+                .GetFollowedCampaignsAsync(userId.Value);
+
             return Ok(campaigns);
         }
 
         private int? GetCurrentUserId()
         {
-            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
-            return int.TryParse(userIdClaim, out var userId) ? userId : null;
+            var userIdClaim =
+                User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? User.FindFirstValue("sub");
+
+            return int.TryParse(userIdClaim, out var userId)
+                ? userId
+                : null;
         }
     }
 }
