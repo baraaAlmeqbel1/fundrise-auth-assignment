@@ -25,6 +25,13 @@ public class MyPledgesController : ControllerBase
         return Ok(pledges);
     }
 
+    [HttpGet("{id:int}/receipt")]
+    public async Task<IActionResult> GetReceipt(int id)
+    {
+        var pdf = await _service.GetReceiptAsync(id, GetUserId());
+        return File(pdf, "application/pdf", $"receipt-{id}.pdf");
+    }
+
     private int GetUserId() =>
         int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 }
