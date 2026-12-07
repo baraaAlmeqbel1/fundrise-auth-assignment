@@ -28,9 +28,10 @@ namespace FundRise.Infra.Services
             var existingFollow = await _context.CampaignFollowers
                 .FirstOrDefaultAsync(f => f.CampaignId == campaignId && f.UserId == userId);
 
+           
             if (existingFollow != null)
             {
-                return (true, null, true);
+                return (false, "You are already following this campaign.", true);
             }
 
             var follower = new CampaignFollower
