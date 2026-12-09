@@ -85,5 +85,45 @@ namespace FundRise.Infra.Services
 
             return "Paid";
         }
+        public async Task<int> RefundCampaignPledgesAsync(int campaignId)
+        {
+            var campaign = await _context.Campaigns
+                .FirstOrDefaultAsync(c => c.Id == campaignId);
+
+            if (campaign == null)
+                throw new KeyNotFoundException("Campaign was not found.");
+
+            if (campaign.Status != CampaignStatus.Failed &&
+                campaign.Status != CampaignStatus.Cancelled)
+            {
+                throw new InvalidOperationException(
+                    "Refunds are only allowed for Failed or Cancelled campaigns.");
+            }
+
+            var paidPledges = await _context.Pledges
+                .Where(p => p.CampaignId == campaignId &&
+                            p.Status == PledgeStatus.Paid)
+                .ToListAsync();
+
+            var refundedCount = 0;
+
+            foreach (var pledge in paidPledges)
+            {
+                if (string.IsNullOrWhiteSpace(pledge.CaptureId))
+                    continue;
+
+                var refundId = await _payPal.RefundCaptureAsync(
+                    pledge.CaptureId, pledge.Id);
+
+                pledge.Status = PledgeStatus.Refunded;
+                pledge.RefundReference = refundId;
+                pledge.RefundedAt = DateTime.UtcNow;
+
+                await _context.SaveChangesAsync();
+                refundedCount++;
+            }
+
+            return refundedCount;
+        }
     }
 }

@@ -8,5 +8,9 @@ namespace FundRise.Core.Interfaces
             decimal amount, int pledgeId);
 
         Task<PayPalCaptureResultDto> CaptureOrderAsync(string orderId);
+
+        Task<string> RefundCaptureAsync(string captureId, int pledgeId);
+
     }
+
 }

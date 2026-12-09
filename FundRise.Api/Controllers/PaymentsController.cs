@@ -55,5 +55,11 @@ namespace FundRise.Api.Controllers
                 return Conflict(new { message = ex.Message });
             }
         }
+        [HttpPost("campaigns/{campaignId}/refund")]
+        public async Task<IActionResult> RefundCampaign(int campaignId)
+        {
+            var count = await _paymentService.RefundCampaignPledgesAsync(campaignId);
+            return Ok(new { campaignId, refundedCount = count });
+        }
     }
 }
