@@ -3,15 +3,18 @@ using FundRise.Core.Interfaces;
 using FundRise.Core.Repository;
 using FundRise.Core.Repostiory;
 using FundRise.Infra.Data;
+using FundRise.Infra.Jobs; 
 using FundRise.Infra.Repository;
 using FundRise.Infra.Service;
 using FundRise.Infra.Services;
+using Hangfire;
+using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
-using System.Text;
 using QuestPDF.Infrastructure;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 QuestPDF.Settings.License = LicenseType.Community;
@@ -20,13 +23,22 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+builder.Services.AddHangfire(config => config
+    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+    .UseSimpleAssemblyNameTypeSerializer()
+    .UseRecommendedSerializerSettings()
+    .UsePostgreSqlStorage(connectionString));
+
+builder.Services.AddHangfireServer();
+
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<ICampaignService, CampaignService>();
 builder.Services.AddScoped<ICampaignFollowerService, CampaignFollowerService>();
 builder.Services.AddScoped<TokenService>();
-builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IRewardTierService, RewardTierService>();
 builder.Services.AddScoped<ICampaignReviewService, CampaignReviewService>();
 builder.Services.AddScoped<ICampaignUpdateService, CampaignUpdateService>();
@@ -46,10 +58,8 @@ var jwtAudience = builder.Configuration["JwtSettings:Audience"]
 
 builder.Services.AddAuthentication(options =>
 {
-    options.DefaultAuthenticateScheme =
-        JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme =
-        JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
 })
 .AddJwtBearer(options =>
 {
@@ -61,8 +71,7 @@ builder.Services.AddAuthentication(options =>
         ValidateIssuerSigningKey = true,
         ValidIssuer = jwtIssuer,
         ValidAudience = jwtAudience,
-        IssuerSigningKey = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(jwtSecret)),
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
         ClockSkew = TimeSpan.FromSeconds(30)
     };
 
@@ -71,12 +80,9 @@ builder.Services.AddAuthentication(options =>
         OnChallenge = context =>
         {
             context.HandleResponse();
-            context.Response.StatusCode =
-                StatusCodes.Status401Unauthorized;
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
             context.Response.ContentType = "application/json";
-
-            return context.Response.WriteAsync(
-                "{\"message\":\"Unauthorized. A valid JWT token is required.\"}");
+            return context.Response.WriteAsync("{\"message\":\"Unauthorized. A valid JWT token is required.\"}");
         }
     };
 });
@@ -89,11 +95,9 @@ builder.Services.AddProblemDetails();
 
 builder.Services.AddEndpointsApiExplorer();
 
-
 builder.Services.AddSwaggerGen(c =>
 {
-    c.SwaggerDoc("v1",
-        new OpenApiInfo { Title = "FundRise API", Version = "v1" });
+    c.SwaggerDoc("v1", new OpenApiInfo { Title = "FundRise API", Version = "v1" });
 
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
@@ -102,8 +106,7 @@ builder.Services.AddSwaggerGen(c =>
         Scheme = "bearer",
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
-        Description =
-            "Paste the JWT token from /api/auth/login (without 'Bearer ' prefix)."
+        Description = "Paste the JWT token from /api/auth/login (without 'Bearer ' prefix)."
     });
 
     c.AddSecurityRequirement(new OpenApiSecurityRequirement
@@ -129,7 +132,6 @@ app.UseExceptionHandler();
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
-
     try
     {
         var context = services.GetRequiredService<AppDbContext>();
@@ -144,16 +146,28 @@ using (var scope = app.Services.CreateScope())
 
 if (app.Environment.IsDevelopment())
 {
-
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+// --- Hangfire Dashboard ---
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization = new[] { new HangfireAdminAuthorizationFilter() }
+});
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+
+RecurringJob.AddOrUpdate<CampaignJobs>(
+    "CloseEndedCampaigns",
+    x => x.CloseEndedCampaignsAsync(),
+    Cron.Hourly);
 
 app.Run();
