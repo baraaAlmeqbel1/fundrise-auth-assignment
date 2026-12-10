@@ -1,4 +1,5 @@
 ﻿using FundRise.Core.Enums;
+using FundRise.Core.Interfaces;
 using FundRise.Infra.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -8,11 +9,16 @@ namespace FundRise.Infra.Jobs
     public class CampaignJobs
     {
         private readonly AppDbContext _context;
+        private readonly IPaymentService _paymentService;
         private readonly ILogger<CampaignJobs> _logger;
 
-        public CampaignJobs(AppDbContext context, ILogger<CampaignJobs> logger)
+        public CampaignJobs(
+            AppDbContext context,
+            IPaymentService paymentService,
+            ILogger<CampaignJobs> logger)
         {
             _context = context;
+            _paymentService = paymentService;
             _logger = logger;
         }
 
@@ -53,6 +59,17 @@ namespace FundRise.Infra.Jobs
                 foreach (var campaignId in failedCampaigns)
                 {
                     _logger.LogInformation($"Triggering refund for failed campaign {campaignId}");
+
+                    try
+                    {
+                        var refundedCount = await _paymentService.RefundCampaignPledgesAsync(campaignId);
+                        _logger.LogInformation(
+                            $"Completed refunds for campaign {campaignId}. Refunded pledges count: {refundedCount}");
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, $"Error while refunding pledges for campaign {campaignId}");
+                    }
                 }
             }
         }

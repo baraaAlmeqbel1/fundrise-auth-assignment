@@ -47,6 +47,7 @@ builder.Services.AddScoped<IMyPledgesService, MyPledgesService>();
 builder.Services.AddScoped<IPledgeService, PledgeService>();
 builder.Services.AddHttpClient<IPayPalService, PayPalService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddScoped<CampaignJobs>();
 
 var jwtSecret = builder.Configuration["JwtSettings:Secret"]
     ?? throw new InvalidOperationException("JwtSettings:Secret is missing.");
