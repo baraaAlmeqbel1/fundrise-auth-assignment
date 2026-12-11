@@ -184,5 +184,51 @@ namespace FundRise.Infra.Services
                 CaptureId = captureId
             };
         }
+        public async Task<string> RefundCaptureAsync(string captureId, int pledgeId)
+        {
+            if (string.IsNullOrWhiteSpace(captureId))
+                throw new ArgumentException("CaptureId is required for refund.", nameof(captureId));
+
+            var token = await GetAccessTokenAsync();
+            var baseUrl = _config["PayPal:BaseUrl"]!.TrimEnd('/');
+
+            using var request = new HttpRequestMessage(
+                HttpMethod.Post,
+                $"{baseUrl}/v2/payments/captures/{Uri.EscapeDataString(captureId)}/refund");
+
+            request.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
+
+            request.Headers.Add("PayPal-Request-Id", $"fundrise-refund-{pledgeId}");
+            request.Content = new StringContent("{}", Encoding.UTF8, "application/json");
+
+            using var response = await _http.SendAsync(request);
+            var json = await response.Content.ReadAsStringAsync();
+
+            if (!response.IsSuccessStatusCode)
+                throw new InvalidOperationException(
+                    $"PayPal refund request failed ({(int)response.StatusCode}).");
+
+            using var document = JsonDocument.Parse(json);
+            var root = document.RootElement;
+
+            var status = root.TryGetProperty("status", out var statusElement)
+                ? statusElement.GetString() ?? "UNKNOWN"
+                : "UNKNOWN";
+
+            if (!string.Equals(status, "COMPLETED", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException(
+                    $"PayPal refund was not completed (status: {status}).");
+
+            var refundId = root.TryGetProperty("id", out var idElement)
+                ? idElement.GetString()
+                : null;
+
+            if (string.IsNullOrWhiteSpace(refundId))
+                throw new InvalidOperationException(
+                    "PayPal did not return a refund ID.");
+
+            return refundId;
+        }
     }
 }
