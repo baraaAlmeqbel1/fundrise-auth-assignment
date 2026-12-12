@@ -33,5 +33,8 @@ namespace FundRise.Core.Entities
         public ICollection<Pledge> Pledges { get; set; } = new List<Pledge>();
         public ICollection<CampaignUpdate> Updates { get; set; } = new List<CampaignUpdate>();
         public ICollection<CampaignFollower> Followers { get; set; } = new List<CampaignFollower>();
+        public string? CancellationReason { get; set; }
+        public DateTime? CancelledAt { get; set; }
+        public int? CancelledByAdminId { get; set; }
     }
 }
