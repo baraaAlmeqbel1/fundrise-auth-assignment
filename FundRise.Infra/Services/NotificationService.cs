@@ -36,6 +36,11 @@ namespace FundRise.Infra.Services
                 })
                 .ToListAsync();
         }
+        public async Task<int> GetUnreadCountAsync(int userId)
+        {
+            return await _context.Notifications
+                .CountAsync(n => n.UserId == userId && !n.IsRead);
+        }
 
         public async Task MarkAsReadAsync(int notificationId, int userId)
         {

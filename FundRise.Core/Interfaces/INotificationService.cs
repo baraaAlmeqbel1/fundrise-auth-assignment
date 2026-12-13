@@ -9,5 +9,6 @@ namespace FundRise.Core.Interfaces
     {
         Task<List<NotificationDto>> GetUserNotificationsAsync(int userId);
         Task MarkAsReadAsync(int notificationId, int userId);
+        Task<int> GetUnreadCountAsync(int userId);
     }
 }
