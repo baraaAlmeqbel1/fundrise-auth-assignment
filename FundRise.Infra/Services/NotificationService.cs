@@ -6,6 +6,7 @@ using FundRise.Core.DTOs;
 using FundRise.Core.Exceptions;
 using FundRise.Infra.Data;
 using Microsoft.EntityFrameworkCore;
+using FundRise.Core.Entities;
 
 namespace FundRise.Infra.Services
 
@@ -52,6 +53,33 @@ namespace FundRise.Infra.Services
                 throw new ForbiddenException("You can only update your own notifications.");
 
             notification.IsRead = true;
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task NotifyAsync(int userId, string title, string message, string? link = null)
+        {
+            await NotifyManyAsync(new[] { userId }, title, message, link);
+        }
+
+        public async Task NotifyManyAsync(IEnumerable<int> userIds, string title, string message, string? link = null)
+        {
+            var notifications = userIds
+                .Distinct()
+                .Select(userId => new Notification
+                {
+                    UserId = userId,
+                    Title = title,
+                    Message = message,
+                    Link = link,
+                    IsRead = false,
+                    CreatedAt = DateTime.UtcNow
+                })
+                .ToList();
+
+            if (notifications.Count == 0)
+                return;
+
+            _context.Notifications.AddRange(notifications);
             await _context.SaveChangesAsync();
         }
     }
