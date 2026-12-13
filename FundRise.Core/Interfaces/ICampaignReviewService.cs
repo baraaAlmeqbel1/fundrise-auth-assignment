@@ -11,4 +11,6 @@ public interface ICampaignReviewService
     Task<CampaignReviewDto> ApproveAsync(int campaignId);
 
     Task<CampaignReviewDto> RejectAsync(int campaignId, string reason);
+
+    Task CancelAsync(int campaignId, int adminUserId, CancelCampaignDto dto);
 }
