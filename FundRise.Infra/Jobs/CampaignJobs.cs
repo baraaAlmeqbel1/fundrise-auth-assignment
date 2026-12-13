@@ -101,5 +101,40 @@ namespace FundRise.Infra.Jobs
                 }
             }
         }
+
+        public async Task NotifyCampaignsEndingSoonAsync()
+        {
+            var now = DateTime.UtcNow;
+            var in48Hours = now.AddHours(48);
+
+            var endingSoon = await _context.Campaigns
+                .Where(c => c.Status == CampaignStatus.Live &&
+                            c.EndDate > now &&
+                            c.EndDate <= in48Hours)
+                .ToListAsync();
+
+            foreach (var campaign in endingSoon)
+            {
+                var link = $"/campaigns/{campaign.Id}";
+
+                // Do not send the same reminder twice for the same campaign.
+                var alreadySent = await _context.Notifications
+                    .AnyAsync(n => n.Title == "Campaign ending soon" && n.Link == link);
+
+                if (alreadySent)
+                    continue;
+
+                var followerIds = await _context.CampaignFollowers
+                    .Where(f => f.CampaignId == campaign.Id)
+                    .Select(f => f.UserId)
+                    .ToListAsync();
+
+                await _notificationService.NotifyManyAsync(
+                    followerIds,
+                    "Campaign ending soon",
+                    $"The campaign \"{campaign.Title}\" you follow ends in less than 48 hours.",
+                    link);
+            }
+        }
     }
 }
