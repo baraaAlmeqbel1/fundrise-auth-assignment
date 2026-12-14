@@ -11,12 +11,13 @@ namespace FundRise.Infra.Services;
 public class CampaignReviewService : ICampaignReviewService
 {
     private readonly AppDbContext _context;
+    private readonly IPaymentService _paymentService;
 
-    public CampaignReviewService(AppDbContext context)
+    public CampaignReviewService(AppDbContext context, IPaymentService paymentService)
     {
         _context = context;
+        _paymentService = paymentService;
     }
-
 
     public async Task<CampaignReviewDto> SubmitAsync(int campaignId, int ownerId)
     {
@@ -40,7 +41,6 @@ public class CampaignReviewService : ICampaignReviewService
 
         return ToDto(campaign);
     }
-
 
     public async Task<List<CampaignReviewDto>> GetPendingAsync()
     {
@@ -87,6 +87,28 @@ public class CampaignReviewService : ICampaignReviewService
         return ToDto(campaign);
     }
 
+    public async Task CancelAsync(int campaignId, int adminUserId, CancelCampaignDto dto)
+    {
+        if (dto is null || string.IsNullOrWhiteSpace(dto.Reason))
+            throw new BadRequestException("A reason is required when cancelling a campaign.");
+
+        var campaign = await GetCampaignAsync(campaignId);
+
+        if (campaign.Status != CampaignStatus.Live)
+            throw new BadRequestException(
+                $"Only Live campaigns can be cancelled. Current status: {campaign.Status}.");
+
+        var trimmedReason = dto.Reason.Trim();
+        campaign.Status = CampaignStatus.Cancelled;
+        campaign.CancellationReason = trimmedReason;
+        campaign.DecisionReason = trimmedReason;
+        campaign.CancelledAt = DateTime.UtcNow;
+        campaign.CancelledByAdminId = adminUserId;
+
+        await _context.SaveChangesAsync();
+
+        await _paymentService.RefundCampaignPledgesAsync(campaignId);
+    }
 
     private async Task<Campaign> GetCampaignAsync(int campaignId)
     {
