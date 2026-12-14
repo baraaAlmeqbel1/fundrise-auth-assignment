@@ -30,4 +30,17 @@ public class AdminJobsController : ControllerBase
             jobId
         });
     }
+
+    [HttpPost("notify-ending-soon")]
+    public IActionResult TriggerNotifyEndingSoon()
+    {
+        var jobId = _backgroundJobClient.Enqueue<CampaignJobs>(
+            job => job.NotifyCampaignsEndingSoonAsync());
+
+        return Accepted(new
+        {
+            message = "Ending-soon notifications job queued successfully.",
+            jobId
+        });
+    }
 }

@@ -9,11 +9,13 @@ namespace FundRise.Infra.Services
     {
         private readonly AppDbContext _context;
         private readonly IPayPalService _payPal;
+        private readonly INotificationService _notificationService;
 
-        public PaymentService(AppDbContext context, IPayPalService payPal)
+        public PaymentService(AppDbContext context, IPayPalService payPal, INotificationService notificationService)
         {
             _context = context;
             _payPal = payPal;
+            _notificationService = notificationService;
         }
 
         public async Task<string> CaptureAsync(string orderId, int backerId)
@@ -83,6 +85,12 @@ namespace FundRise.Infra.Services
 
             await transaction.CommitAsync();
 
+            await _notificationService.NotifyAsync(
+            pledge.Campaign.OwnerId,
+            "New pledge",
+             $"You received a new pledge of {pledge.Amount:F2} USD on \"{pledge.Campaign.Title}\".",
+             $"/campaigns/{pledge.CampaignId}");
+
             return "Paid";
         }
         public async Task<int> RefundCampaignPledgesAsync(int campaignId)
@@ -120,6 +128,13 @@ namespace FundRise.Infra.Services
                 pledge.RefundedAt = DateTime.UtcNow;
 
                 await _context.SaveChangesAsync();
+
+                await _notificationService.NotifyAsync(
+                pledge.BackerId,
+                 "Refund made",
+                 $"Your pledge of {pledge.Amount:F2} USD to \"{campaign.Title}\" was refunded.",
+                 $"/campaigns/{campaignId}");
+
                 refundedCount++;
             }
 

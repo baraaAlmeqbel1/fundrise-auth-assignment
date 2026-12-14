@@ -12,11 +12,12 @@ public class CampaignReviewService : ICampaignReviewService
 {
     private readonly AppDbContext _context;
     private readonly IPaymentService _paymentService;
-
-    public CampaignReviewService(AppDbContext context, IPaymentService paymentService)
+    private readonly INotificationService _notificationService; 
+    public CampaignReviewService(AppDbContext context, IPaymentService paymentService, INotificationService notificationService)
     {
         _context = context;
         _paymentService = paymentService;
+        _notificationService = notificationService;
     }
 
     public async Task<CampaignReviewDto> SubmitAsync(int campaignId, int ownerId)
@@ -68,6 +69,12 @@ public class CampaignReviewService : ICampaignReviewService
 
         await _context.SaveChangesAsync();
 
+        await _notificationService.NotifyAsync(
+         campaign.OwnerId,
+         "Campaign approved",
+          $"Your campaign \"{campaign.Title}\" is now Live.",
+          $"/campaigns/{campaign.Id}");
+
         return ToDto(campaign);
     }
 
@@ -84,6 +91,11 @@ public class CampaignReviewService : ICampaignReviewService
 
         await _context.SaveChangesAsync();
 
+        await _notificationService.NotifyAsync(
+        campaign.OwnerId,
+        "Campaign rejected",
+        $"Your campaign \"{campaign.Title}\" was rejected. Reason: {campaign.DecisionReason}",
+        $"/campaigns/{campaign.Id}");
         return ToDto(campaign);
     }
 
