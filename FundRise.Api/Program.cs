@@ -3,7 +3,7 @@ using FundRise.Core.Services;
 using FundRise.Core.Repository;
 using FundRise.Core.Repostiory;
 using FundRise.Infra.Data;
-using FundRise.Infra.Jobs; 
+using FundRise.Infra.Jobs;
 using FundRise.Infra.Repository;
 
 using FundRise.Infra.Services;
@@ -48,6 +48,7 @@ builder.Services.AddScoped<IPledgeService, PledgeService>();
 builder.Services.AddHttpClient<IPayPalService, PayPalService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped<CampaignJobs>();
+builder.Services.AddScoped<IOwnerDashboardService, OwnerDashboardService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 
 var jwtSecret = builder.Configuration["JwtSettings:Secret"]
@@ -165,7 +166,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-
 
 RecurringJob.AddOrUpdate<CampaignJobs>(
     "CloseEndedCampaigns",
