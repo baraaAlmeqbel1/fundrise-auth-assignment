@@ -29,6 +29,17 @@ public class NotificationsController : ControllerBase
         return Ok(list);
     }
 
+    [HttpGet("unread-count")]
+    public async Task<ActionResult<int>> GetUnreadCount()
+    {
+        var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub");
+        if (!int.TryParse(userIdClaim, out var userId))
+            return Unauthorized(new { message = "Invalid user identifier." });
+
+        var count = await _notificationService.GetUnreadCountAsync(userId);
+        return Ok(new { unreadCount = count });
+    }
+
     [HttpPatch("{id:int}/read")]
     public async Task<IActionResult> MarkAsRead(int id)
     {

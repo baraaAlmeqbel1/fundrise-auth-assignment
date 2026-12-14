@@ -172,4 +172,9 @@ RecurringJob.AddOrUpdate<CampaignJobs>(
     x => x.CloseEndedCampaignsAsync(),
     Cron.Hourly);
 
+RecurringJob.AddOrUpdate<CampaignJobs>(
+    "NotifyCampaignsEndingSoon",
+    x => x.NotifyCampaignsEndingSoonAsync(),
+    Cron.Daily);
+
 app.Run();

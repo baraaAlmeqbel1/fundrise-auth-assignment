@@ -9,5 +9,9 @@ namespace FundRise.Core.Services
     {
         Task<List<NotificationDto>> GetUserNotificationsAsync(int userId);
         Task MarkAsReadAsync(int notificationId, int userId);
+        Task<int> GetUnreadCountAsync(int userId);
+        Task NotifyAsync(int userId, string title, string message, string? link = null);
+
+        Task NotifyManyAsync(IEnumerable<int> userIds, string title, string message, string? link = null);
     }
 }
