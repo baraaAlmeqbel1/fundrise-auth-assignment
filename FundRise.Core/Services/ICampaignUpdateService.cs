@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace FundRise.Core.Interfaces
+namespace FundRise.Core.Services
 {
     public interface ICampaignUpdateService
     {

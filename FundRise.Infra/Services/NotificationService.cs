@@ -1,4 +1,4 @@
-﻿using FundRise.Core.Interfaces;
+﻿using FundRise.Core.Services;
 using System;
 using System.Collections.Generic;
 using System.Text;

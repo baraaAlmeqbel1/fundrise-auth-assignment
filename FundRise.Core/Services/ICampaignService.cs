@@ -1,7 +1,7 @@
 ﻿using FundRise.Core.DTOs;
 using FundRise.Core.Entities;
 
-namespace FundRise.Core.Interfaces
+namespace FundRise.Core.Services
 {
     public interface ICampaignService
     {

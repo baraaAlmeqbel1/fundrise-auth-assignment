@@ -1,5 +1,5 @@
 ﻿using FundRise.Core.DTOs;
-using FundRise.Core.Interfaces;
+using FundRise.Core.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
