@@ -1,5 +1,5 @@
 ﻿using FundRise.Core.DTOs;
-using FundRise.Core.Interfaces;
+using FundRise.Core.Services;
 using FundRise.Infra.Data;
 using Microsoft.EntityFrameworkCore;
 using FundRise.Core.Enums;

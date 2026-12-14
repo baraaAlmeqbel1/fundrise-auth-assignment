@@ -1,99 +1,372 @@
-﻿using FundRise.Core.Entities;
+﻿
+using FundRise.Core.Entities;
 using FundRise.Core.Enums;
 using FundRise.Infra.Data;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace FundRise.Infra
 {
     public static class DbSeeder
     {
+        // Passwords for newly created accounts only.
+        private const string AdminPassword = "Password123!";
+        private const string SeedUsersPassword = "SeedTest@2026";
+
         public static async Task SeedAsync(AppDbContext context)
         {
-            // إذا في حملات، يعني الداتا نزلت، اطلع
-            if (await context.Campaigns.AnyAsync())
-                return;
+            // 1. Ensure roles exist.
+            var roleNames = new[] { "Admin", "CampaignOwner", "Backer" };
 
-            // 1. جلب الأدوار (لأنها نزلت مع الـ Migration)
-            var adminRoleId = await context.Roles.Where(r => r.Name == "Admin").Select(r => r.Id).FirstAsync();
-            var ownerRoleId = await context.Roles.Where(r => r.Name == "CampaignOwner").Select(r => r.Id).FirstAsync();
-            var backerRoleId = await context.Roles.Where(r => r.Name == "Backer").Select(r => r.Id).FirstAsync();
-
-            // 2. إضافة المستخدمين
-            var passwordHasher = new Microsoft.AspNetCore.Identity.PasswordHasher<User>();
-            var seedUser = new User();
-            string defaultPasswordHash = passwordHasher.HashPassword(seedUser, "Password123!");
-
-            var admin = new User { FullName = "System Admin", Email = "admin@fundrise.com", PhoneNumber = "0790000000", PasswordHash = defaultPasswordHash, RoleId = adminRoleId };
-            var owner1 = new User { FullName = "Ahmad Owner", Email = "ahmad@test.com", PhoneNumber = "0791111111", PasswordHash = defaultPasswordHash, RoleId = ownerRoleId, OwnerSince = DateTime.UtcNow.AddDays(-60) };
-            var owner2 = new User { FullName = "Sara Owner", Email = "sara@test.com", PhoneNumber = "0792222222", PasswordHash = defaultPasswordHash, RoleId = ownerRoleId, OwnerSince = DateTime.UtcNow.AddDays(-50) };
-            var owner3 = new User { FullName = "Omar Owner", Email = "omar@test.com", PhoneNumber = "0793333333", PasswordHash = defaultPasswordHash, RoleId = ownerRoleId, OwnerSince = DateTime.UtcNow.AddDays(-40) };
-
-            var backers = new List<User>();
-            for (int i = 1; i <= 12; i++)
+            foreach (var roleName in roleNames)
             {
-                backers.Add(new User { FullName = $"Backer {i}", Email = $"backer{i}@test.com", PhoneNumber = $"079555000{i}", PasswordHash = defaultPasswordHash, RoleId = backerRoleId });
+                if (!await context.Roles.AnyAsync(r => r.Name == roleName))
+                {
+                    context.Roles.Add(new Role { Name = roleName });
+                }
             }
 
-            await context.Users.AddRangeAsync(admin, owner1, owner2, owner3);
-            await context.Users.AddRangeAsync(backers);
             await context.SaveChangesAsync();
 
-            // 3. جلب الفئات (لأنها نزلت مع الـ Migration)
-            var categories = await context.Categories.OrderBy(c => c.Id).ToListAsync();
+            var adminRoleId = await context.Roles
+                .Where(r => r.Name == "Admin")
+                .Select(r => r.Id)
+                .FirstAsync();
 
-            // 4. إضافة الحملات
-            var campaigns = new List<Campaign>
+            var ownerRoleId = await context.Roles
+                .Where(r => r.Name == "CampaignOwner")
+                .Select(r => r.Id)
+                .FirstAsync();
+
+            var backerRoleId = await context.Roles
+                .Where(r => r.Name == "Backer")
+                .Select(r => r.Id)
+                .FirstAsync();
+
+            var passwordHasher = new PasswordHasher<User>();
+
+            // 2. Create the admin ONLY if it does not already exist.
+            // Existing admin password is never overwritten.
+            var admin = await context.Users
+                .FirstOrDefaultAsync(u => u.Email == "admin@fundrise.com");
+
+            if (admin == null)
             {
-                new Campaign { OwnerId = owner1.Id, CategoryId = categories[0].Id, Title = "Community Park Cleanup", Summary = "Help us clean the local park.", Story = "Full story here...", Goal = 5000, DurationDays = 30, Status = CampaignStatus.Live, LaunchedAt = DateTime.UtcNow.AddDays(-10), EndDate = DateTime.UtcNow.AddDays(20) },
-                new Campaign { OwnerId = owner1.Id, CategoryId = categories[1].Id, Title = "New School Books", Summary = "Books for underprivileged kids.", Story = "Full story here...", Goal = 10000, DurationDays = 45, Status = CampaignStatus.Live, LaunchedAt = DateTime.UtcNow.AddDays(-5), EndDate = DateTime.UtcNow.AddDays(40) },
-                new Campaign { OwnerId = owner2.Id, CategoryId = categories[2].Id, Title = "Mobile Health Clinic", Summary = "Bringing healthcare to remote areas.", Story = "Full story here...", Goal = 15000, DurationDays = 60, Status = CampaignStatus.Successful, LaunchedAt = DateTime.UtcNow.AddDays(-70), EndDate = DateTime.UtcNow.AddDays(-10), RaisedAmount = 16000, BackersCount = 50 },
-                new Campaign { OwnerId = owner2.Id, CategoryId = categories[3].Id, Title = "Solar Panels for School", Summary = "Clean energy for education.", Story = "Full story here...", Goal = 20000, DurationDays = 30, Status = CampaignStatus.Failed, LaunchedAt = DateTime.UtcNow.AddDays(-45), EndDate = DateTime.UtcNow.AddDays(-15), RaisedAmount = 5000, BackersCount = 10 },
-                new Campaign { OwnerId = owner3.Id, CategoryId = categories[4].Id, Title = "AI Learning App", Summary = "An app to help students learn AI.", Story = "Full story here...", Goal = 8000, DurationDays = 20, Status = CampaignStatus.PendingReview, SubmittedAt = DateTime.UtcNow.AddDays(-1) },
-                new Campaign { OwnerId = owner3.Id, CategoryId = categories[0].Id, Title = "Food Bank Drive", Summary = "Feeding the homeless.", Story = "Full story here...", Goal = 3000, DurationDays = 15, Status = CampaignStatus.Draft },
-                new Campaign { OwnerId = owner1.Id, CategoryId = categories[1].Id, Title = "Coding Bootcamp", Summary = "Free coding classes for youth.", Story = "Full story here...", Goal = 6000, DurationDays = 30, Status = CampaignStatus.Rejected, DecisionReason = "Story needs more details." },
-                new Campaign { OwnerId = owner2.Id, CategoryId = categories[2].Id, Title = "Mental Health Awareness", Summary = "Workshops for schools.", Story = "Full story here...", Goal = 4000, DurationDays = 25, Status = CampaignStatus.Cancelled, DecisionReason = "Violation of terms." },
-                new Campaign { OwnerId = owner3.Id, CategoryId = categories[3].Id, Title = "Tree Planting Initiative", Summary = "Planting 1000 trees.", Story = "Full story here...", Goal = 2000, DurationDays = 40, Status = CampaignStatus.Live, LaunchedAt = DateTime.UtcNow.AddDays(-2), EndDate = DateTime.UtcNow.AddDays(38) },
-                new Campaign { OwnerId = owner1.Id, CategoryId = categories[4].Id, Title = "VR for Education", Summary = "Virtual reality in classrooms.", Story = "Full story here...", Goal = 12000, DurationDays = 50, Status = CampaignStatus.Live, LaunchedAt = DateTime.UtcNow.AddDays(-20), EndDate = DateTime.UtcNow.AddDays(30) }
+                admin = new User
+                {
+                    FullName = "System Admin",
+                    Email = "admin@fundrise.com",
+                    PhoneNumber = "0790000000",
+                    RoleId = adminRoleId,
+                    IsActive = true,
+                    CreatedAt = DateTime.UtcNow
+                };
+
+                admin.PasswordHash =
+                    passwordHasher.HashPassword(admin, AdminPassword);
+
+                context.Users.Add(admin);
+                await context.SaveChangesAsync();
+            }
+
+            // 3. Ensure the five categories exist.
+            var categoryNames = new[]
+            {
+                "Community",
+                "Education",
+                "Health",
+                "Environment",
+                "Technology"
             };
-            await context.Campaigns.AddRangeAsync(campaigns);
+
+            foreach (var name in categoryNames)
+            {
+                if (!await context.Categories.AnyAsync(c => c.Name == name))
+                {
+                    context.Categories.Add(new Category { Name = name });
+                }
+            }
+
             await context.SaveChangesAsync();
 
-            // 5. إضافة المكافآت
-            var tiers = new List<RewardTier>
+            // 4. Create enough Campaign Owners.
+            // Existing users are not assigned new passwords.
+            var ownerCount = await context.Users
+                .CountAsync(u => u.RoleId == ownerRoleId);
+
+            var ownerNumber = 1;
+
+            while (ownerCount < 3)
             {
-                new RewardTier { CampaignId = campaigns[0].Id, Title = "Bronze", Description = "Thank you email", MinAmount = 10, Limit = 100, ClaimedCount = 5 },
-                new RewardTier { CampaignId = campaigns[0].Id, Title = "Silver", Description = "T-shirt", MinAmount = 50, Limit = 50, ClaimedCount = 2 },
-                new RewardTier { CampaignId = campaigns[0].Id, Title = "Gold", Description = "Shoutout on social media", MinAmount = 100, Limit = null, ClaimedCount = 1 },
-                new RewardTier { CampaignId = campaigns[1].Id, Title = "Supporter", Description = "Name in credits", MinAmount = 20, Limit = 200, ClaimedCount = 10 }
+                var email = $"seed.owner{ownerNumber}@fundrise.com";
+
+                if (!await context.Users.AnyAsync(u => u.Email == email))
+                {
+                    var user = new User
+                    {
+                        FullName = $"Seed Owner {ownerNumber}",
+                        Email = email,
+                        PhoneNumber = $"0798800{ownerNumber:D4}",
+                        RoleId = ownerRoleId,
+                        IsActive = true,
+                        CreatedAt = DateTime.UtcNow.AddDays(-ownerNumber * 10),
+                        OwnerSince = DateTime.UtcNow.AddDays(-ownerNumber * 10)
+                    };
+
+                    user.PasswordHash =
+                        passwordHasher.HashPassword(user, SeedUsersPassword);
+
+                    context.Users.Add(user);
+                    ownerCount++;
+                }
+
+                ownerNumber++;
+            }
+
+            // 5. Create enough Backers.
+            var backerCount = await context.Users
+                .CountAsync(u => u.RoleId == backerRoleId);
+
+            var backerNumber = 1;
+
+            while (backerCount < 12)
+            {
+                var email = $"seed.backer{backerNumber}@fundrise.com";
+
+                if (!await context.Users.AnyAsync(u => u.Email == email))
+                {
+                    var user = new User
+                    {
+                        FullName = $"Seed Backer {backerNumber}",
+                        Email = email,
+                        PhoneNumber = $"0797700{backerNumber:D4}",
+                        RoleId = backerRoleId,
+                        IsActive = true,
+                        CreatedAt = DateTime.UtcNow.AddDays(-backerNumber)
+                    };
+
+                    user.PasswordHash =
+                        passwordHasher.HashPassword(user, SeedUsersPassword);
+
+                    context.Users.Add(user);
+                    backerCount++;
+                }
+
+                backerNumber++;
+            }
+
+            await context.SaveChangesAsync();
+
+            var owners = await context.Users
+                .Where(u => u.RoleId == ownerRoleId)
+                .OrderBy(u => u.Id)
+                .ToListAsync();
+
+            var backers = await context.Users
+                .Where(u => u.RoleId == backerRoleId)
+                .OrderBy(u => u.Id)
+                .ToListAsync();
+
+            var categories = await context.Categories
+                .OrderBy(c => c.Id)
+                .ToListAsync();
+
+            var now = DateTime.UtcNow;
+
+            // 6. Create ten sample campaigns if they do not already exist.
+            var samples = new[]
+            {
+                new { Title = "Community Park Cleanup", Category = "Community", Status = CampaignStatus.Live, Goal = 5000m },
+                new { Title = "School Books Project", Category = "Education", Status = CampaignStatus.Live, Goal = 10000m },
+                new { Title = "Mobile Health Clinic", Category = "Health", Status = CampaignStatus.Successful, Goal = 15000m },
+                new { Title = "Solar Panels for Schools", Category = "Environment", Status = CampaignStatus.Failed, Goal = 20000m },
+                new { Title = "AI Learning Application", Category = "Technology", Status = CampaignStatus.PendingReview, Goal = 8000m },
+                new { Title = "Community Food Bank", Category = "Community", Status = CampaignStatus.Draft, Goal = 3000m },
+                new { Title = "Youth Coding Bootcamp", Category = "Education", Status = CampaignStatus.Rejected, Goal = 6000m },
+                new { Title = "Mental Health Awareness", Category = "Health", Status = CampaignStatus.Cancelled, Goal = 4000m },
+                new { Title = "Tree Planting Initiative", Category = "Environment", Status = CampaignStatus.Live, Goal = 2000m },
+                new { Title = "VR in Education", Category = "Technology", Status = CampaignStatus.Live, Goal = 12000m }
             };
-            await context.RewardTiers.AddRangeAsync(tiers);
+
+            foreach (var sample in samples)
+            {
+                if (await context.Campaigns.AnyAsync(c => c.Title == sample.Title))
+                    continue;
+
+                var category = categories.First(c => c.Name == sample.Category);
+                var index = Array.IndexOf(samples, sample);
+
+                var launched =
+                    sample.Status == CampaignStatus.Live ||
+                    sample.Status == CampaignStatus.Successful ||
+                    sample.Status == CampaignStatus.Failed;
+
+                var campaign = new Campaign
+                {
+                    OwnerId = owners[index % owners.Count].Id,
+                    CategoryId = category.Id,
+                    Title = sample.Title,
+                    Summary = $"Support our project: {sample.Title}.",
+                    Story = $"This campaign aims to make a positive impact through {sample.Title}.",
+                    Goal = sample.Goal,
+                    DurationDays = 30,
+                    Status = sample.Status,
+                    CreatedAt = now.AddDays(-60 + index),
+                    SubmittedAt = sample.Status != CampaignStatus.Draft
+                        ? now.AddDays(-55 + index)
+                        : null,
+                    LaunchedAt = launched ? now.AddDays(-40 + index) : null,
+                    EndDate = launched
+                        ? now.AddDays(sample.Status == CampaignStatus.Live ? 20 : -5)
+                        : null,
+                    ClosedAt =
+                        sample.Status == CampaignStatus.Successful ||
+                        sample.Status == CampaignStatus.Failed
+                            ? now.AddDays(-5)
+                            : null,
+                    RaisedAmount = 0,
+                    BackersCount = 0,
+                    DecisionReason = sample.Status == CampaignStatus.Rejected
+                        ? "Please provide more campaign details."
+                        : null
+                };
+
+                context.Campaigns.Add(campaign);
+            }
+
             await context.SaveChangesAsync();
 
-            // 6. إضافة التبرعات
-            var random = new Random();
-            var pledges = new List<Pledge>();
+            var sampleTitles = samples.Select(s => s.Title).ToArray();
 
-            for (int i = 0; i < 20; i++)
+            var seededCampaigns = await context.Campaigns
+                .Where(c => sampleTitles.Contains(c.Title))
+                .ToListAsync();
+
+            // 7. Add reward tiers if a sample campaign has none.
+            foreach (var campaign in seededCampaigns)
             {
-                pledges.Add(new Pledge { CampaignId = campaigns[2].Id, BackerId = backers[random.Next(0, 12)].Id, Amount = random.Next(50, 500), Status = PledgeStatus.Paid, PaidAt = DateTime.UtcNow.AddDays(-60), GatewayReference = Guid.NewGuid().ToString(), CaptureId = Guid.NewGuid().ToString() });
+                if (!await context.RewardTiers.AnyAsync(t => t.CampaignId == campaign.Id))
+                {
+                    context.RewardTiers.AddRange(
+                        new RewardTier
+                        {
+                            CampaignId = campaign.Id,
+                            Title = "Supporter",
+                            Description = "Thank you for supporting this campaign.",
+                            MinAmount = 10,
+                            Limit = 100,
+                            ClaimedCount = 0
+                        },
+                        new RewardTier
+                        {
+                            CampaignId = campaign.Id,
+                            Title = "Premium Supporter",
+                            Description = "A special thank-you for your contribution.",
+                            MinAmount = 50,
+                            Limit = 50,
+                            ClaimedCount = 0
+                        });
+                }
             }
 
-            for (int i = 0; i < 40; i++)
+            await context.SaveChangesAsync();
+
+            // 8. Add updates to Live and Successful sample campaigns.
+            foreach (var campaign in seededCampaigns.Where(c =>
+                c.Status == CampaignStatus.Live ||
+                c.Status == CampaignStatus.Successful))
             {
-                int campaignIdx = new[] { 0, 1, 8, 9 }[random.Next(0, 4)];
-                pledges.Add(new Pledge { CampaignId = campaigns[campaignIdx].Id, BackerId = backers[random.Next(0, 12)].Id, Amount = random.Next(10, 200), Status = PledgeStatus.Paid, PaidAt = DateTime.UtcNow.AddDays(-random.Next(1, 10)), GatewayReference = Guid.NewGuid().ToString(), CaptureId = Guid.NewGuid().ToString() });
+                if (!await context.CampaignUpdates.AnyAsync(u => u.CampaignId == campaign.Id))
+                {
+                    context.CampaignUpdates.Add(new CampaignUpdate
+                    {
+                        CampaignId = campaign.Id,
+                        Title = "Project Progress",
+                        Text = $"We are making progress on {campaign.Title}. Thank you for your support!",
+                        CreatedAt = now.AddDays(-2)
+                    });
+                }
             }
 
-            for (int i = 0; i < 5; i++)
+            await context.SaveChangesAsync();
+
+            // 9. Create ten sample paid pledges for each of six months.
+            // GatewayReference is unique and prevents duplicate seed pledges.
+            var eligibleCampaigns = seededCampaigns
+                .Where(c =>
+                    c.Status == CampaignStatus.Live ||
+                    c.Status == CampaignStatus.Successful)
+                .OrderBy(c => c.Id)
+                .ToList();
+
+            if (eligibleCampaigns.Count == 0)
             {
-                pledges.Add(new Pledge { CampaignId = campaigns[3].Id, BackerId = backers[random.Next(0, 12)].Id, Amount = random.Next(50, 200), Status = PledgeStatus.Refunded, PaidAt = DateTime.UtcNow.AddDays(-40), RefundedAt = DateTime.UtcNow.AddDays(-14), GatewayReference = Guid.NewGuid().ToString(), CaptureId = Guid.NewGuid().ToString(), RefundReference = Guid.NewGuid().ToString() });
+                throw new InvalidOperationException(
+                    "No eligible sample campaigns were found for sample pledges.");
             }
 
-            await context.Pledges.AddRangeAsync(pledges);
+            var monthStart = new DateTime(
+                now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+
+            for (var monthOffset = 0; monthOffset < 6; monthOffset++)
+            {
+                var month = monthStart.AddMonths(-monthOffset);
+
+                for (var i = 1; i <= 10; i++)
+                {
+                    var gatewayReference =
+                        $"SEED-PLEDGE-{month:yyyyMM}-{i:D2}";
+
+                    if (await context.Pledges.AnyAsync(
+                        p => p.GatewayReference == gatewayReference))
+                    {
+                        continue;
+                    }
+
+                    var campaignIndex = (monthOffset * 10 + i - 1)
+                        % eligibleCampaigns.Count;
+
+                    var backerIndex = (monthOffset * 10 + i - 1)
+                        % backers.Count;
+
+                    // Keep the seeded date within the current date.
+                    var paidAt = month.AddDays(i - 1);
+
+                    if (paidAt > now)
+                        paidAt = now;
+
+                    context.Pledges.Add(new Pledge
+                    {
+                        CampaignId = eligibleCampaigns[campaignIndex].Id,
+                        BackerId = backers[backerIndex].Id,
+                        Amount = 10 + (i * 5),
+                        Status = PledgeStatus.Paid,
+                        GatewayReference = gatewayReference,
+                        CaptureId = $"SEED-CAPTURE-{month:yyyyMM}-{i:D2}",
+                        CreatedAt = paidAt,
+                        PaidAt = paidAt
+                    });
+                }
+            }
+
+            await context.SaveChangesAsync();
+
+            // 10. Recalculate totals for sample campaigns from paid pledges.
+            foreach (var campaign in seededCampaigns)
+            {
+                var paidPledges = await context.Pledges
+                    .Where(p =>
+                        p.CampaignId == campaign.Id &&
+                        p.Status == PledgeStatus.Paid)
+                    .ToListAsync();
+
+                campaign.RaisedAmount = paidPledges.Sum(p => p.Amount);
+                campaign.BackersCount = paidPledges
+                    .Select(p => p.BackerId)
+                    .Distinct()
+                    .Count();
+            }
+
             await context.SaveChangesAsync();
         }
     }

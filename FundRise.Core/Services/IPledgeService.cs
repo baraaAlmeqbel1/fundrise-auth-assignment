@@ -1,6 +1,6 @@
 ﻿using FundRise.Core.DTOs;
 
-namespace FundRise.Core.Interfaces
+namespace FundRise.Core.Services
 {
     public interface IPledgeService
     {

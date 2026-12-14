@@ -1,4 +1,4 @@
-﻿namespace FundRise.Core.Interfaces
+﻿namespace FundRise.Core.Services
 {
     public interface IPaymentService
     {

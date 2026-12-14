@@ -1,11 +1,11 @@
 using FundRise.Api.Services;
-using FundRise.Core.Interfaces;
+using FundRise.Core.Services;
 using FundRise.Core.Repository;
 using FundRise.Core.Repostiory;
 using FundRise.Infra.Data;
 using FundRise.Infra.Jobs; 
 using FundRise.Infra.Repository;
-using FundRise.Infra.Service;
+
 using FundRise.Infra.Services;
 using Hangfire;
 using Hangfire.PostgreSql;

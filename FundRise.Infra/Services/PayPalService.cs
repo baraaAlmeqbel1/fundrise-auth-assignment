@@ -3,7 +3,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using FundRise.Core.DTOs;
-using FundRise.Core.Interfaces;
+using FundRise.Core.Services;
 using Microsoft.Extensions.Configuration;
 
 namespace FundRise.Infra.Services

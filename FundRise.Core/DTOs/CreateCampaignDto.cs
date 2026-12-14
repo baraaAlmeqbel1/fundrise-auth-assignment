@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 
 namespace FundRise.Core.DTOs;
 
@@ -19,14 +21,19 @@ public class CreateCampaignDto
     public int CategoryId { get; set; }
 
     [Required]
-    [Range(0.01, double.MaxValue, ErrorMessage = "Funding goal must be greater than zero.")]
+    [Range(0.01, double.MaxValue,
+        ErrorMessage = "Funding goal must be greater than zero.")]
     public decimal Goal { get; set; }
 
     [Required]
-    [Range(7, 60, ErrorMessage = "Duration must be between 7 and 60 days.")]
+    [Range(7, 60,
+        ErrorMessage = "Duration must be between 7 and 60 days.")]
     public int DurationDays { get; set; }
 
-    [Required]
+    // Optional image URL for backward compatibility.
     [MaxLength(500)]
-    public string CoverImageUrl { get; set; } = string.Empty;
+    public string? CoverImageUrl { get; set; }
+
+    // Upload an image directly from the computer.
+    public IFormFile? CoverImage { get; set; }
 }

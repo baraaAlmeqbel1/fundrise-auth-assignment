@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Hosting;
 
 using static FundRise.Core.Exceptions.NotFoundException;
 
-namespace FundRise.Infra.Service
+namespace FundRise.Infra.Services
 {
     public class UserService : IUserService
     {
