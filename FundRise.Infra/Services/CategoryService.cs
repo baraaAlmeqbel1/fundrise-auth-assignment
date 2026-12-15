@@ -1,5 +1,5 @@
 ﻿using FundRise.Core.Entities;
-using FundRise.Core.Interfaces;
+using FundRise.Core.Services;
 using FundRise.Infra.Data;
 using Microsoft.EntityFrameworkCore;
 

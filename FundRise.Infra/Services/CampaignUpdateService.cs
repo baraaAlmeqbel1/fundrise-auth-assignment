@@ -3,7 +3,7 @@ using FundRise.Core.DTOs;
 using FundRise.Core.Entities;
 using FundRise.Core.Enums;
 using FundRise.Core.Exceptions;
-using FundRise.Core.Interfaces;
+using FundRise.Core.Services;
 using FundRise.Infra.Data;
 using Microsoft.EntityFrameworkCore;
 

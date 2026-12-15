@@ -1,6 +1,6 @@
-﻿namespace FundRise.Core.DTOs
+﻿
+namespace FundRise.Core.DTOs
 {
-
     public class CampaignDto
     {
         public int Id { get; set; }
