@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿
 using FundRise.Core.DTOs;
 using FundRise.Core.Entities;
 using FundRise.Core.Enums;
@@ -8,20 +6,27 @@ using FundRise.Core.Exceptions;
 using FundRise.Core.Interfaces;
 using FundRise.Infra.Data;
 using Microsoft.EntityFrameworkCore;
+
 namespace FundRise.Infra.Services;
 
-public class CampaignUpdateService:ICampaignUpdateService
+public class CampaignUpdateService : ICampaignUpdateService
 {
     private readonly AppDbContext _context;
+    private readonly INotificationService _notificationService;
 
-    public CampaignUpdateService(AppDbContext context)
+    public CampaignUpdateService(
+        AppDbContext context,
+        INotificationService notificationService)
     {
         _context = context;
+        _notificationService = notificationService;
     }
 
     public async Task<List<CampaignUpdateDto>> GetByCampaignAsync(int campaignId)
     {
-        var exists = await _context.Campaigns.AnyAsync(c => c.Id == campaignId);
+        var exists = await _context.Campaigns
+            .AnyAsync(c => c.Id == campaignId);
+
         if (!exists)
             throw new NotFoundException("Campaign not found.");
 
@@ -40,20 +45,25 @@ public class CampaignUpdateService:ICampaignUpdateService
             .ToListAsync();
     }
 
-    public async Task<CampaignUpdateDto> CreateAsync(int campaignId, int ownerId, CreateCampaignUpdateDto dto)
+    public async Task<CampaignUpdateDto> CreateAsync(
+        int campaignId,
+        int ownerId,
+        CreateCampaignUpdateDto dto)
     {
         var campaign = await _context.Campaigns
             .FirstOrDefaultAsync(c => c.Id == campaignId)
             ?? throw new NotFoundException("Campaign not found.");
 
         if (campaign.OwnerId != ownerId)
-            throw new ForbiddenException("You can only post updates to your own campaigns.");
+            throw new ForbiddenException(
+                "You can only post updates to your own campaigns.");
 
         if (campaign.Status == CampaignStatus.Draft ||
             campaign.Status == CampaignStatus.PendingReview ||
             campaign.Status == CampaignStatus.Rejected)
         {
-            throw new BadRequestException($"Cannot post updates while campaign status is {campaign.Status}.");
+            throw new BadRequestException(
+                $"Cannot post updates while campaign status is {campaign.Status}.");
         }
 
         var now = DateTime.UtcNow;
@@ -63,7 +73,9 @@ public class CampaignUpdateService:ICampaignUpdateService
             CampaignId = campaignId,
             Title = dto.Title.Trim(),
             Text = dto.Text.Trim(),
-            ImageUrl = string.IsNullOrWhiteSpace(dto.ImageUrl) ? null : dto.ImageUrl.Trim(),
+            ImageUrl = string.IsNullOrWhiteSpace(dto.ImageUrl)
+                ? null
+                : dto.ImageUrl.Trim(),
             CreatedAt = now
         };
 
@@ -85,22 +97,18 @@ public class CampaignUpdateService:ICampaignUpdateService
             .Distinct()
             .ToList();
 
+        // Save the campaign update first.
+        await _context.SaveChangesAsync();
+
+        // Send in-app notifications and emails through the shared service.
         if (recipientIds.Count > 0)
         {
-            var notifications = recipientIds.Select(userId => new Notification
-            {
-                UserId = userId,
-                Title = $"Update: {campaign.Title}",
-                Message = update.Title,
-                Link = $"/campaigns/{campaign.Id}",
-                IsRead = false,
-                CreatedAt = now
-            });
-
-            await _context.Notifications.AddRangeAsync(notifications);
+            await _notificationService.NotifyManyAsync(
+                recipientIds,
+                $"Update: {campaign.Title}",
+                update.Title,
+                $"/campaigns/{campaign.Id}");
         }
-
-        await _context.SaveChangesAsync();
 
         return new CampaignUpdateDto
         {
@@ -111,4 +119,4 @@ public class CampaignUpdateService:ICampaignUpdateService
             CreatedAt = update.CreatedAt
         };
     }
-    }
+}
