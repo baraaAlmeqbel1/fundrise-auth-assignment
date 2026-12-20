@@ -1,4 +1,4 @@
-﻿using FundRise.Core.Interfaces;
+﻿using FundRise.Core.Repository;
 using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
