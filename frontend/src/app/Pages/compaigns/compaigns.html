@@ -1,0 +1,98 @@
+<section class="section-pad bg-white" id="campaigns">
+  <div class="container">
+
+    <div
+      class="text-center mx-auto mb-5"
+      style="max-width: 640px;"
+      data-aos="fade-up"
+    >
+      <span class="eyebrow">
+        <i class="bi bi-lightbulb-fill"></i>
+        Discover Ideas
+      </span>
+
+      <h2
+        class="section-title mt-3"
+        style="font-size: clamp(1.8rem, 3.2vw, 2.5rem);"
+      >
+        Campaigns Worth Supporting
+      </h2>
+
+      <p class="section-sub mx-auto mt-2">
+        Discover projects, explore ideas, and help campaign owners
+        turn their ambitions into reality.
+      </p>
+    </div>
+
+    <div class="row g-4">
+
+      @for (campaign of campaigns; track campaign.id) {
+        <div class="col-md-6 col-lg-4" data-aos="fade-up">
+          <div class="cause-card h-100">
+
+            <div class="cause-img">
+              <img
+                [src]="campaign.image"
+                [alt]="campaign.title"
+                loading="lazy"
+              />
+
+              <span class="cause-tag">
+                {{ campaign.category }}
+              </span>
+            </div>
+
+            <div class="cause-body">
+              <h5 class="font-display fw-bold">
+                {{ campaign.title }}
+              </h5>
+
+              <p class="text-muted small mb-0">
+                {{ campaign.description }}
+              </p>
+
+              <div
+                class="cause-progress-track"
+                role="progressbar"
+                [attr.aria-valuenow]="getProgress(campaign)"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-label]="'Funding progress for ' + campaign.title"
+              >
+                <div
+                  class="cause-progress-fill"
+                  [style.width.%]="getProgress(campaign)"
+                ></div>
+              </div>
+
+              <div class="cause-meta">
+                <span class="raised">
+                  {{ campaign.raised | number }} JOD raised
+                </span>
+
+                <span class="goal">
+                  of {{ campaign.goal | number }} JOD
+                </span>
+              </div>
+
+        
+<a
+  class="cause-donate"
+  [routerLink]="['/compaigns', campaign.id]"
+>
+  View Campaign
+</a>
+
+            </div>
+
+          </div>
+        </div>
+      } @empty {
+        <div class="col-12 text-center">
+          <p>No campaigns available yet.</p>
+        </div>
+      }
+
+    </div>
+  </div>
+</section>
