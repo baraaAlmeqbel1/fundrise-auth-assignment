@@ -1,0 +1,99 @@
+
+<section class="register-section">
+  <div class="register-card">
+    <a routerLink="/" class="brand">
+      Fund<span>Rise</span>
+    </a>
+
+    <h2>Create Your Account</h2>
+    <p class="subtitle">
+      Join FundRise and help great ideas become reality.
+    </p>
+
+    <form #registerForm="ngForm" (ngSubmit)="onSubmit()">
+
+      <div class="form-group">
+        <label for="fullName">Full Name</label>
+        <input
+          id="fullName"
+          name="fullName"
+          type="text"
+          placeholder="Enter your full name"
+          [(ngModel)]="fullName"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          placeholder="Enter your email"
+          [(ngModel)]="email"
+          required
+          email
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="phoneNumber">Phone Number</label>
+        <input
+          id="phoneNumber"
+          name="phoneNumber"
+          type="tel"
+          placeholder="Enter your phone number"
+          [(ngModel)]="phoneNumber"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          placeholder="Create a password"
+          [(ngModel)]="password"
+          required
+          minlength="8"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input
+          id="confirmPassword"
+          name="confirmPassword"
+          type="password"
+          placeholder="Confirm your password"
+          [(ngModel)]="confirmPassword"
+          required
+        />
+      </div>
+
+      <div *ngIf="errorMessage" class="alert alert-danger">
+        {{ errorMessage }}
+      </div>
+
+      <div *ngIf="successMessage" class="alert alert-success">
+        {{ successMessage }}
+      </div>
+
+      <button
+        type="submit"
+        class="register-btn"
+        [disabled]="isLoading"
+      >
+        {{ isLoading ? 'Creating Account...' : 'Create Account' }}
+      </button>
+    </form>
+
+    <p class="login-text">
+      Already have an account?
+      <a routerLink="/login">Sign In</a>
+    </p>
+  </div>
+</section>
