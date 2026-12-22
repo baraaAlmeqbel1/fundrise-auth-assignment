@@ -5,6 +5,8 @@ using FundRise.Core.Repostiory;
 using FundRise.Infra.Data;
 using FundRise.Infra.Jobs;
 using FundRise.Infra.Repository;
+using FundRise.Core.Interfaces;
+
 
 using FundRise.Infra.Services;
 using Hangfire;
@@ -129,8 +131,18 @@ builder.Services.AddSwaggerGen(c =>
         }
     });
 });
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AngularDev", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
 
-var app = builder.Build();
+var app = builder.Build(); 
+app.UseCors("AngularDev");
 
 app.UseExceptionHandler();
 

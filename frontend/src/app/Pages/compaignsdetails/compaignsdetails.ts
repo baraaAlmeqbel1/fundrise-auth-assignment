@@ -21,8 +21,8 @@ interface CampaignDetail {
   selector: 'app-compaignsDetails',
   standalone: true,
   imports: [DecimalPipe, RouterLink],
-  templateUrl: './compaignsDetails.html',
-  styleUrl: './compaignsDetails.scss',
+  templateUrl: './compaignsdetails.html',
+  styleUrl: './compaignsdetails.scss',
 })
 export class CompaignsDetails {
  campaign: CampaignDetail | undefined;
