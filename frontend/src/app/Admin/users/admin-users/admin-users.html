@@ -1,0 +1,69 @@
+<div class="container-fluid mt-3">
+  <h2>Users Management</h2>
+
+  <div class="d-flex gap-2 mb-3">
+    <input
+      type="text"
+      class="form-control"
+      placeholder="Search by name or email..."
+      [(ngModel)]="searchTerm"
+      (keyup.enter)="onSearch()"
+    />
+    <button class="btn btn-primary" (click)="onSearch()">Search</button>
+  </div>
+
+  <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
+  <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+
+  <div *ngIf="loading" class="text-center">Loading users...</div>
+
+  <table *ngIf="!loading" class="table table-striped table-bordered">
+    <thead class="table-dark">
+      <tr>
+        <th>ID</th>
+        <th>Full Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let user of users">
+        <td>{{ user.id }}</td>
+        <td>{{ user.fullName }}</td>
+        <td>{{ user.email }}</td>
+        <td>{{ user.phoneNumber }}</td>
+        <td>
+          <select
+            class="form-select form-select-sm"
+            [ngModel]="user.role"
+            (ngModelChange)="changeRole(user, $event)"
+          >
+            <option value="Admin">Admin</option>
+            <option value="CampaignOwner">CampaignOwner</option>
+            <option value="Backer">Backer</option>
+          </select>
+        </td>
+        <td>
+          <span class="badge" [class.bg-success]="user.isActive" [class.bg-danger]="!user.isActive">
+            {{ user.isActive ? 'Active' : 'Inactive' }}
+          </span>
+        </td>
+        <td>
+          <button
+            class="btn btn-sm btn-warning"
+            [disabled]="!user.isActive"
+            (click)="deactivate(user)"
+          >
+            Deactivate
+          </button>
+        </td>
+      </tr>
+      <tr *ngIf="users.length === 0">
+        <td colspan="7" class="text-center">No users found.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
