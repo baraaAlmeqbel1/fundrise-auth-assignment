@@ -1,0 +1,120 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
+import { UpsertCampaignDto } from '../models/owner-campaign.model';
+
+export interface RewardTierDto {
+  id: number;
+  title: string;
+  description?: string;
+  amount: number;
+  quantityLimit?: number | null;
+}
+
+export interface CreateRewardTierDto {
+  title: string;
+  description?: string;
+  amount: number;
+  quantityLimit?: number | null;
+}
+
+export interface CampaignUpdateDto {
+  id: number;
+  title: string;
+  content: string;
+  createdAt?: string;
+}
+
+export interface CreateCampaignUpdateDto {
+  title: string;
+  content: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class OwnerCampaignService {
+  private readonly http = inject(HttpClient);
+  private readonly apiBase = '/api';
+
+  getMyCampaigns(): Observable<unknown> {
+    return this.http
+      .get(`${this.apiBase}/owner/dashboard`, { responseType: 'text' })
+      .pipe(
+        map((raw) => {
+          const text = (raw ?? '').trim();
+          if (!text) return null;
+          try {
+            return JSON.parse(text);
+          } catch {
+            return { rawText: text };
+          }
+        })
+      );
+  }
+
+  createCampaign(dto: UpsertCampaignDto): Observable<unknown> {
+    const formData = new FormData();
+    formData.append('Title', dto.title);
+    formData.append('Summary', dto.description);
+    formData.append('Story', dto.description);
+    formData.append('Goal', String(dto.goalAmount));
+    formData.append('DurationDays', String(dto.durationDays));
+
+    const record = dto as unknown as Record<string, unknown>;
+    if (record['categoryId'] != null) {
+      formData.append('CategoryId', String(record['categoryId']));
+    }
+    if (record['coverImageUrl']) {
+      formData.append('CoverImageUrl', String(record['coverImageUrl']));
+    }
+    if (record['coverImage'] instanceof File) {
+      formData.append('CoverImage', record['coverImage']);
+    }
+
+    return this.http.post(`${this.apiBase}/campaigns`, formData);
+  }
+
+  updateCampaign(id: number, dto: UpsertCampaignDto): Observable<unknown> {
+    return this.http.put(`${this.apiBase}/campaigns/${id}`, dto);
+  }
+
+  submitCampaignForReview(campaignId: number): Observable<unknown> {
+    return this.http.post(`${this.apiBase}/campaigns/${campaignId}/submit`, {});
+  }
+
+  getRewardTiers(campaignId: number): Observable<RewardTierDto[]> {
+    return this.http.get<RewardTierDto[]>(`${this.apiBase}/campaigns/${campaignId}/tiers`);
+  }
+
+  createRewardTier(campaignId: number, dto: CreateRewardTierDto): Observable<RewardTierDto> {
+    return this.http.post<RewardTierDto>(`${this.apiBase}/campaigns/${campaignId}/tiers`, dto);
+  }
+
+  updateRewardTier(
+    campaignId: number,
+    tierId: number,
+    dto: CreateRewardTierDto
+  ): Observable<RewardTierDto> {
+    return this.http.put<RewardTierDto>(
+      `${this.apiBase}/campaigns/${campaignId}/tiers/${tierId}`,
+      dto
+    );
+  }
+
+  deleteRewardTier(campaignId: number, tierId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiBase}/campaigns/${campaignId}/tiers/${tierId}`);
+  }
+
+  getUpdates(campaignId: number): Observable<CampaignUpdateDto[]> {
+    return this.http.get<CampaignUpdateDto[]>(`${this.apiBase}/campaigns/${campaignId}/updates`);
+  }
+
+  createUpdate(
+    campaignId: number,
+    dto: CreateCampaignUpdateDto
+  ): Observable<CampaignUpdateDto> {
+    return this.http.post<CampaignUpdateDto>(
+      `${this.apiBase}/campaigns/${campaignId}/updates`,
+      dto
+    );
+  }
+}
