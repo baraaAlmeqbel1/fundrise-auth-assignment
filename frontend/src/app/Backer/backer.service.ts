@@ -24,6 +24,17 @@ export interface AppNotification {
   createdAt: string;
 }
 
+export interface FollowedCampaign {
+  id: number;
+  title: string;
+  summary: string;
+  goal: number;
+  raisedAmount: number;
+  backersCount: number;
+  coverImageUrl: string;
+  status: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class BackerService {
   private apiUrl = environment.apiUrl;
@@ -74,5 +85,19 @@ export class BackerService {
     this.getUnreadCount().subscribe({
       next: (response) => this.unreadCount.set(response.unreadCount),
     });
+  }
+
+    getFollowedCampaigns(): Observable<FollowedCampaign[]> {
+    return this.http.get<FollowedCampaign[]>(
+      `${this.apiUrl}/campaigns/following`,
+      { headers: this.getHeaders() }
+    );
+  }
+
+  unfollowCampaign(campaignId: number): Observable<unknown> {
+    return this.http.delete(
+      `${this.apiUrl}/campaigns/${campaignId}/follow`,
+      { headers: this.getHeaders() }
+    );
   }
 }
