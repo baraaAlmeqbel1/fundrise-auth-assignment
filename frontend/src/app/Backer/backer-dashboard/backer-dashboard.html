@@ -1,0 +1,24 @@
+<div class="app-content-header">
+  <div class="container-fluid">
+    <h3 class="mb-0">Backer Dashboard</h3>
+  </div>
+</div>
+
+<div class="app-content">
+  <div class="container-fluid">
+
+    @if (user) {
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Welcome, {{ user.fullName }} 👋</h5>
+          <p class="text-secondary mb-0">{{ user.email }}</p>
+        </div>
+      </div>
+    } @else {
+      <div class="alert alert-warning">
+        Please log in to see your dashboard.
+      </div>
+    }
+
+  </div>
+</div>

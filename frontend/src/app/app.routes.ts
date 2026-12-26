@@ -11,6 +11,8 @@ import { Rigester } from './Pages/rigester/rigester';
 import { PublicLayout } from './Layout/public-layout/public-layout';
 import { DashboardLayout } from './Admin/dashboard-layout/dashboard-layout';
 import { Dashboard } from './Admin/dashboard/dashboard';
+import { BackerLayout } from './Backer/backer-layout/backer-layout';
+import { BackerDashboard } from './Backer/backer-dashboard/backer-dashboard';
 
 export const routes: Routes = [
   {
@@ -31,6 +33,14 @@ export const routes: Routes = [
     component: DashboardLayout,
     children: [
       { path: 'dashboard', component: Dashboard },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+    ],
+  },
+    {
+    path: 'backer',
+    component: BackerLayout,
+    children: [
+      { path: 'dashboard', component: BackerDashboard },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ],
   },

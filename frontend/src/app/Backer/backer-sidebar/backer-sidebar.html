@@ -1,0 +1,61 @@
+<aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+  <div class="sidebar-brand">
+    <a routerLink="/backer/dashboard" class="brand-link">
+      <span class="brand-text fw-light">FundRise Backer</span>
+    </a>
+  </div>
+
+  <div class="sidebar-wrapper">
+    <nav class="mt-2" aria-label="Backer navigation">
+      <ul class="nav sidebar-menu flex-column">
+
+        <li class="nav-item">
+          <a routerLink="/backer/dashboard" routerLinkActive="active" class="nav-link">
+            <i class="nav-icon bi bi-speedometer2"></i>
+            <p>Dashboard</p>
+          </a>
+        </li>
+
+        <li class="nav-header">MY ACTIVITY</li>
+
+        <li class="nav-item">
+          <a routerLink="/backer/pledges" routerLinkActive="active" class="nav-link">
+            <i class="nav-icon bi bi-cash-coin"></i>
+            <p>My Pledges</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a routerLink="/backer/following" routerLinkActive="active" class="nav-link">
+            <i class="nav-icon bi bi-heart"></i>
+            <p>Following</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a routerLink="/backer/notifications" routerLinkActive="active" class="nav-link">
+            <i class="nav-icon bi bi-bell"></i>
+            <p>Notifications</p>
+          </a>
+        </li>
+
+        <li class="nav-header">ACCOUNT</li>
+
+        <li class="nav-item">
+          <a routerLink="/compaigns" class="nav-link">
+            <i class="nav-icon bi bi-house"></i>
+            <p>Browse Campaigns</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a href="#" class="nav-link" (click)="logout($event)">
+            <i class="nav-icon bi bi-box-arrow-right"></i>
+            <p>Logout</p>
+          </a>
+        </li>
+
+      </ul>
+    </nav>
+  </div>
+</aside>
