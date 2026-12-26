@@ -11,6 +11,10 @@ import { Rigester } from './Pages/rigester/rigester';
 import { PublicLayout } from './Layout/public-layout/public-layout';
 import { DashboardLayout } from './Admin/dashboard-layout/dashboard-layout';
 import { Dashboard } from './Admin/dashboard/dashboard';
+import { AdminUsers } from './Admin/users/admin-users/admin-users';
+import { AdminCategories } from './Admin/categories/admin-categories/admin-categories';
+import { AdminReviews } from './Admin/reviews/admin-reviews/admin-reviews';
+import { AdminGuard } from './guards/admin.guard';
 
 export const routes: Routes = [
   {
@@ -29,8 +33,12 @@ export const routes: Routes = [
   {
     path: 'admin',
     component: DashboardLayout,
+    canActivate: [AdminGuard],
     children: [
       { path: 'dashboard', component: Dashboard },
+      { path: 'users', component: AdminUsers },
+      { path: 'categories', component: AdminCategories },
+      { path: 'reviews', component: AdminReviews },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
     ],
   },
