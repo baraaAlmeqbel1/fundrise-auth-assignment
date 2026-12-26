@@ -13,6 +13,7 @@ import { DashboardLayout } from './Admin/dashboard-layout/dashboard-layout';
 import { Dashboard } from './Admin/dashboard/dashboard';
 import { BackerLayout } from './Backer/backer-layout/backer-layout';
 import { BackerDashboard } from './Backer/backer-dashboard/backer-dashboard';
+import { MyPledges } from './Backer/my-pledges/my-pledges';
 
 export const routes: Routes = [
   {
@@ -42,6 +43,7 @@ export const routes: Routes = [
     children: [
       { path: 'dashboard', component: BackerDashboard },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'pledges', component: MyPledges },
     ],
   },
   { path: '**', redirectTo: '' },
