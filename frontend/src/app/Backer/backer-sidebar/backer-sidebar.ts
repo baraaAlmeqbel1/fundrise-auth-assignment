@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { BackerService } from '../backer.service';
 
 @Component({
   selector: 'app-backer-sidebar',
@@ -8,8 +9,15 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
   templateUrl: './backer-sidebar.html',
   styleUrl: './backer-sidebar.scss',
 })
-export class BackerSidebar {
-  constructor(private router: Router) {}
+export class BackerSidebar implements OnInit {
+  constructor(
+    private router: Router,
+    public backerService: BackerService
+  ) {}
+
+  ngOnInit(): void {
+    this.backerService.refreshUnreadCount();
+  }
 
   logout(event: Event): void {
     event.preventDefault();

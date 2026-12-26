@@ -48,7 +48,8 @@ export class Notifications implements OnInit {
           list.map((n) =>
             n.id === notification.id ? { ...n, isRead: true } : n
           )
-        );
+        );    
+        this.backerService.refreshUnreadCount();
       },
     });
   }

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -27,6 +27,7 @@ export interface AppNotification {
 @Injectable({ providedIn: 'root' })
 export class BackerService {
   private apiUrl = environment.apiUrl;
+  unreadCount = signal(0);
 
   constructor(private http: HttpClient) {}
 
@@ -47,7 +48,7 @@ export class BackerService {
       { headers: this.getHeaders(), responseType: 'blob' }
     );
   }
-  
+
     getNotifications(): Observable<AppNotification[]> {
     return this.http.get<AppNotification[]>(
       `${this.apiUrl}/notifications`,
@@ -68,5 +69,10 @@ export class BackerService {
       {},
       { headers: this.getHeaders() }
     );
+  }
+    refreshUnreadCount(): void {
+    this.getUnreadCount().subscribe({
+      next: (response) => this.unreadCount.set(response.unreadCount),
+    });
   }
 }
