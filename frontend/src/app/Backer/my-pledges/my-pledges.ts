@@ -13,6 +13,7 @@ export class MyPledges implements OnInit {
   pledges = signal<MyPledge[]>([]);
   loading = signal(true);
   errorMessage = signal('');
+  receiptError = signal('');
 
   constructor(private backerService: BackerService) {}
 
@@ -52,5 +53,23 @@ export class MyPledges implements OnInit {
       default:
         return 'bg-secondary';
     }
+  }
+
+    downloadReceipt(pledge: MyPledge): void {
+    this.receiptError.set('');
+
+    this.backerService.downloadReceipt(pledge.id).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `receipt-${pledge.id}.pdf`;
+        link.click();
+        URL.revokeObjectURL(url);
+      },
+      error: () => {
+        this.receiptError.set('Could not download the receipt. Please try again.');
+      },
+    });
   }
 }

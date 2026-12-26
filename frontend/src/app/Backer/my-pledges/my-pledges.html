@@ -14,6 +14,9 @@
     } @else if (pledges().length === 0) {
       <div class="alert alert-info">You haven't backed any campaigns yet.</div>
     } @else {
+      @if (receiptError()) {
+        <div class="alert alert-danger">{{ receiptError() }}</div>
+      }
       <div class="card">
         <div class="card-body p-0">
           <table class="table table-striped mb-0">
@@ -24,6 +27,7 @@
                 <th>Reward</th>
                 <th>Status</th>
                 <th>Date</th>
+                <th>Receipt</th>
               </tr>
             </thead>
             <tbody>
@@ -38,6 +42,15 @@
                     </span>
                   </td>
                   <td>{{ pledge.createdAt | date: 'mediumDate' }}</td>
+                                    <td>
+                    @if (pledge.status === 'Paid') {
+                      <button class="btn btn-sm btn-outline-primary" (click)="downloadReceipt(pledge)">
+                        <i class="bi bi-file-earmark-pdf"></i> Receipt
+                      </button>
+                    } @else {
+                      <span class="text-secondary">—</span>
+                    }
+                  </td>
                 </tr>
               }
             </tbody>

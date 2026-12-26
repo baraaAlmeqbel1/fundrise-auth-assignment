@@ -32,4 +32,10 @@ export class BackerService {
       { headers: this.getHeaders() }
     );
   }
+    downloadReceipt(pledgeId: number): Observable<Blob> {
+    return this.http.get(
+      `${this.apiUrl}/pledges/${pledgeId}/receipt`,
+      { headers: this.getHeaders(), responseType: 'blob' }
+    );
+  }
 }
