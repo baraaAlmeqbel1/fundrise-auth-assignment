@@ -15,6 +15,15 @@ export interface MyPledge {
   paidAt: string | null;
 }
 
+export interface AppNotification {
+  id: number;
+  title: string;
+  message: string;
+  link: string | null;
+  isRead: boolean;
+  createdAt: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class BackerService {
   private apiUrl = environment.apiUrl;
@@ -36,6 +45,28 @@ export class BackerService {
     return this.http.get(
       `${this.apiUrl}/pledges/${pledgeId}/receipt`,
       { headers: this.getHeaders(), responseType: 'blob' }
+    );
+  }
+  
+    getNotifications(): Observable<AppNotification[]> {
+    return this.http.get<AppNotification[]>(
+      `${this.apiUrl}/notifications`,
+      { headers: this.getHeaders() }
+    );
+  }
+
+  getUnreadCount(): Observable<{ unreadCount: number }> {
+    return this.http.get<{ unreadCount: number }>(
+      `${this.apiUrl}/notifications/unread-count`,
+      { headers: this.getHeaders() }
+    );
+  }
+
+  markAsRead(id: number): Observable<void> {
+    return this.http.patch<void>(
+      `${this.apiUrl}/notifications/${id}/read`,
+      {},
+      { headers: this.getHeaders() }
     );
   }
 }

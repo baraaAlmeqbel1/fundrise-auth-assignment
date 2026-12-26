@@ -14,6 +14,7 @@ import { Dashboard } from './Admin/dashboard/dashboard';
 import { BackerLayout } from './Backer/backer-layout/backer-layout';
 import { BackerDashboard } from './Backer/backer-dashboard/backer-dashboard';
 import { MyPledges } from './Backer/my-pledges/my-pledges';
+import { Notifications } from './Backer/notifications/notifications';
 
 export const routes: Routes = [
   {
@@ -44,6 +45,7 @@ export const routes: Routes = [
       { path: 'dashboard', component: BackerDashboard },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'pledges', component: MyPledges },
+      { path: 'notifications', component: Notifications },
     ],
   },
   { path: '**', redirectTo: '' },
