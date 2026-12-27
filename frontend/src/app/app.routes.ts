@@ -13,6 +13,15 @@ import { OwnerDashboardComponent } from './Pages/owner-dashboard/owner-dashboard
 import { PublicLayout } from './Layout/public-layout/public-layout';
 import { DashboardLayout } from './Admin/dashboard-layout/dashboard-layout';
 import { Dashboard } from './Admin/dashboard/dashboard';
+import { BackerLayout } from './Backer/backer-layout/backer-layout';
+import { BackerDashboard } from './Backer/backer-dashboard/backer-dashboard';
+import { MyPledges } from './Backer/my-pledges/my-pledges';
+import { Notifications } from './Backer/notifications/notifications';
+import { Following } from './Backer/following/following';
+import { backerGuard } from './Backer/backer.guard';
+import { BackCampaign } from './Backer/back-campaign/back-campaign';
+import { PaymentSuccess } from './Backer/payment-success/payment-success';
+import { PaymentCancel } from './Backer/payment-cancel/payment-cancel';
 
 import { CampaignsManagement } from './Admin/campaigns-management/campaigns-management';
 
@@ -91,6 +100,29 @@ export const routes: Routes = [
       { path: 'reviews', component: AdminReviews },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
 
+    ],
+  },
+    {
+    path: 'backer',
+    component: BackerLayout,
+    canActivate: [backerGuard],
+    children: [
+      { path: 'dashboard', component: BackerDashboard },
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'pledges', component: MyPledges },
+      { path: 'notifications', component: Notifications },
+      { path: 'following', component: Following },
+      { path: 'back/:id', component: BackCampaign },
+    ],
+  },
+
+    {
+    path: 'payment',
+    component: BackerLayout,
+    canActivate: [backerGuard],
+    children: [
+      { path: 'success', component: PaymentSuccess },
+      { path: 'cancel', component: PaymentCancel },
     ],
   },
 

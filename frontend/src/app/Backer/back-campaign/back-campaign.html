@@ -1,0 +1,18 @@
+<div class="app-content-header">
+  <div class="container-fluid">
+    <a routerLink="/backer/following" class="btn btn-sm btn-link px-0 mb-2">
+      <i class="bi bi-arrow-left"></i> Back to following
+    </a>
+    <h3 class="mb-0">Back a Campaign</h3>
+  </div>
+</div>
+
+<div class="app-content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-lg-6">
+        <app-pledge-form [campaignId]="campaignId"></app-pledge-form>
+      </div>
+    </div>
+  </div>
+</div>
