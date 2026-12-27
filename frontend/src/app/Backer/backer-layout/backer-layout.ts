@@ -1,12 +1,12 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { Adminheader } from '../../Admin/adminheader/adminheader';
+import { BackerHeader } from '../backer-header/backer-header';
 import { BackerSidebar } from '../backer-sidebar/backer-sidebar';
 
 @Component({
   selector: 'app-backer-layout',
   standalone: true,
-  imports: [RouterOutlet, Adminheader, BackerSidebar],
+  imports: [RouterOutlet, BackerHeader, BackerSidebar],
   templateUrl: './backer-layout.html',
   styleUrl: './backer-layout.scss',
 })
@@ -20,4 +20,6 @@ export class BackerLayout implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     document.body.classList.remove(...this.bodyClasses);
   }
+
+  
 }

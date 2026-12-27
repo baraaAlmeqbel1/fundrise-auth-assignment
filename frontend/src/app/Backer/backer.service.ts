@@ -2,6 +2,7 @@ import { Injectable, signal } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { Router } from '@angular/router';
 
 export interface MyPledge {
   id: number;
@@ -40,7 +41,7 @@ export class BackerService {
   private apiUrl = environment.apiUrl;
   unreadCount = signal(0);
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private router: Router) {}
 
   private getHeaders(): HttpHeaders {
     const token = sessionStorage.getItem('token');
@@ -99,5 +100,12 @@ export class BackerService {
       `${this.apiUrl}/campaigns/${campaignId}/follow`,
       { headers: this.getHeaders() }
     );
+  }
+
+    logout(): void {
+    sessionStorage.removeItem('token');
+    sessionStorage.removeItem('user');
+    this.unreadCount.set(0);
+    this.router.navigate(['/login']);
   }
 }
