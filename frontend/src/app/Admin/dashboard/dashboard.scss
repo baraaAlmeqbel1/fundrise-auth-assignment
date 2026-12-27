@@ -1,0 +1,68 @@
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.content-header h1 {
+  color: #212529;
+  font-size: 2rem;
+}
+
+.small-box {
+  min-height: 112px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.small-box .inner h3 {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.card {
+  margin-bottom: 1.5rem;
+  border-radius: 6px;
+}
+
+.card-header {
+  padding: 1rem;
+}
+
+.chart-container,
+.ending-chart-container {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.chart-container {
+  height: 320px;
+}
+
+.ending-chart-container {
+  height: 380px;
+}
+
+.chart-container canvas,
+.ending-chart-container canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+@media (max-width: 768px) {
+  .content-header h1 {
+    font-size: 1.6rem;
+  }
+
+  .chart-container {
+    height: 280px;
+  }
+
+  .ending-chart-container {
+    height: 450px;
+  }
+}

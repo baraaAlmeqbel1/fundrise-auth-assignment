@@ -20,9 +20,11 @@ namespace FundRise.Core.Repostiory
             int userId,
             IFormFile photo);
 
-        // FR-06
-        Task<List<AdminUserResponseDto>> GetUsersAsync(
-            string? search);
+        // FR-06: Admin users with pagination
+        Task<AdminUsersPageResponseDto> GetUsersAsync(
+            string? search,
+            int page = 1,
+            int pageSize = 10);
 
         Task<UserResponseDto> ChangeUserRoleAsync(
             int userId,

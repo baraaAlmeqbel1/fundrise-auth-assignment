@@ -26,6 +26,7 @@ namespace FundRise.Infra.Services
             _environment = environment;
         }
 
+        // Register a new Backer
         public async Task<UserResponseDto> RegisterBackerAsync(
             RegisterBackerDto dto)
         {
@@ -73,6 +74,7 @@ namespace FundRise.Infra.Services
             };
         }
 
+        // Request Campaign Owner role
         public async Task<UserResponseDto> RequestCampaignOwnerAsync(
             int userId)
         {
@@ -121,6 +123,7 @@ namespace FundRise.Infra.Services
             };
         }
 
+        // Update user profile
         public async Task<UserResponseDto> UpdateProfileAsync(
             int userId,
             UpdateProfileDto dto)
@@ -158,6 +161,7 @@ namespace FundRise.Infra.Services
             };
         }
 
+        // Upload profile photo
         public async Task<UserResponseDto> UploadProfilePhotoAsync(
             int userId,
             IFormFile photo)
@@ -231,14 +235,27 @@ namespace FundRise.Infra.Services
             };
         }
 
-
-
-        public async Task<List<AdminUserResponseDto>> GetUsersAsync(
-            string? search)
+        // FR-06: Get users with pagination and search
+        public async Task<AdminUsersPageResponseDto> GetUsersAsync(
+            string? search,
+            int page = 1,
+            int pageSize = 10)
         {
-            var users = await _userRepository.GetAllAsync(search);
+            page = Math.Max(1, page);
+            pageSize = Math.Clamp(pageSize, 1, 50);
 
-            return users.Select(user => new AdminUserResponseDto
+            var totalCount =
+                await _userRepository.CountAsync(search);
+
+            var totalPages = (int)Math.Ceiling(
+                totalCount / (double)pageSize);
+
+            var users = await _userRepository.GetPagedAsync(
+                search,
+                page,
+                pageSize);
+
+            var items = users.Select(user => new AdminUserResponseDto
             {
                 Id = user.Id,
                 FullName = user.FullName,
@@ -249,8 +266,18 @@ namespace FundRise.Infra.Services
                 IsActive = user.IsActive,
                 CreatedAt = user.CreatedAt
             }).ToList();
+
+            return new AdminUsersPageResponseDto
+            {
+                Items = items,
+                Page = page,
+                PageSize = pageSize,
+                TotalCount = totalCount,
+                TotalPages = totalPages
+            };
         }
 
+        // Change a user's role
         public async Task<UserResponseDto> ChangeUserRoleAsync(
             int userId,
             string roleName,
@@ -300,6 +327,7 @@ namespace FundRise.Infra.Services
             };
         }
 
+        // Deactivate a user account
         public async Task DeactivateUserAsync(
             int userId,
             int adminUserId)
@@ -327,6 +355,5 @@ namespace FundRise.Infra.Services
 
             await _userRepository.UpdateAsync(user);
         }
-
     }
 }
