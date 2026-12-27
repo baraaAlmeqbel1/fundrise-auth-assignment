@@ -1,90 +1,135 @@
-
-
-interface Campaign {
-  id: number;
-  title: string;
-  category: string;
-  description: string;
-  image: string;
-  raised: number;
-  goal: number;
-}
-
-
-import { Component } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';import { CommonModule, DecimalPipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { CampaignService } from '../../services/campaign.service';
+import {
+  CampaignListItemDto,
+  CampaignSortBy,
+  CategoryDto,
+} from '../../models/campaign.model';
 
 @Component({
   selector: 'app-compaigns',
   standalone: true,
-  imports: [DecimalPipe, RouterLink],
+  imports: [CommonModule, FormsModule, DecimalPipe, RouterLink],
   templateUrl: './compaigns.html',
 })
-export class Compaigns {
-  campaigns: Campaign[] = [
-    {
-      id: 1,
-      title: 'Build Better Tools',
-      category: 'Technology',
-      description: 'Develop useful digital tools that solve everyday problems.',
-      image: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=600&h=420&fit=crop&auto=format',
-      raised: 3000,
-      goal: 5000,
-    },
-    {
-      id: 2,
-      title: 'Greener Tomorrow',
-      category: 'Environment',
-      description: 'Support greener spaces and sustainable community projects.',
-      image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&h=420&fit=crop&auto=format',
-      raised: 3750,
-      goal: 5000,
-    },
-    {
-      id: 3,
-      title: 'Education for All',
-      category: 'Education',
-      description: 'Expand access to learning resources and education.',
-      image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600&h=420&fit=crop&auto=format',
-      raised: 18000,
-      goal: 20000,
-    },
-    {
-      id: 4,
-      title: 'Ideas Into Action',
-      category: 'Technology',
-      description: 'Help creators develop and launch promising ideas.',
-      image: 'https://images.unsplash.com/photo-1556761175-b413da4baf72?w=600&h=420&fit=crop&auto=format',
-      raised: 2050,
-      goal: 5000,
-    },
-    {
-      id: 5,
-      title: 'Stronger Together',
-      category: 'Community',
-      description: 'Support local projects that bring people together.',
-      image: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&h=420&fit=crop&auto=format',
-      raised: 2000,
-      goal: 5000,
-    },
-    {
-      id: 6,
-      title: 'Small Business, Big Dreams',
-      category: 'Technology',
-      description: 'Help emerging founders grow their business ideas.',
-      image: 'https://images.unsplash.com/photo-1556761175-b413da4baf72?w=600&h=420&fit=crop&auto=format',
-      raised: 1700,
-      goal: 10000,
-    },
-  ];
+export class Compaigns implements OnInit {
+  private campaignService = inject(CampaignService);
+  private cdr = inject(ChangeDetectorRef);
 
-  getProgress(campaign: Campaign): number {
-    if (campaign.goal <= 0) return 0;
+  campaigns: CampaignListItemDto[] = [];
+  categories: CategoryDto[] = [];
 
-    return Math.min(
-      100,
-      Math.round((campaign.raised / campaign.goal) * 100)
-    );
+  search = '';
+  categoryId: number | null = null;
+  status: 'Live' | 'Successful' | 'Failed' | '' = '';
+  endingSoon = false;
+  sortBy: CampaignSortBy = 'newest';
+
+  page = 1;
+  pageSize = 9;
+  totalCount = 0;
+
+  loading = false;
+  errorMessage = '';
+
+  ngOnInit(): void {
+    this.loadCategories();
+    this.loadCampaigns();
   }
+
+ loadCategories(): void {
+  this.campaignService.getCategories().subscribe({
+    next: (data) => {
+      this.categories = data;
+      this.cdr.detectChanges();
+    },
+    error: () => {},
+  });
+}
+
+  loadCampaigns(): void {
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.campaignService
+      .getPublicCampaigns({
+        page: this.page,
+        pageSize: this.pageSize,
+        search: this.search,
+        categoryId: this.categoryId,
+        status: this.status,
+        endingSoon: this.endingSoon,
+        sortBy: this.sortBy,
+      })
+     .subscribe({
+  next: (res) => {
+    this.campaigns = res.items ?? [];
+    this.totalCount = res.totalCount ?? 0;
+    this.loading = false;
+    this.cdr.detectChanges();
+  },
+  error: () => {
+    this.errorMessage = 'Unable to load campaigns at the moment. Please try again.';
+    this.loading = false;
+    this.cdr.detectChanges();
+  },
+});
+  }
+
+  onFilterChange(): void {
+    this.page = 1;
+    this.loadCampaigns();
+  }
+
+  resetFilters(): void {
+    this.search = '';
+    this.categoryId = null;
+    this.status = '';
+    this.endingSoon = false;
+    this.sortBy = 'newest';
+    this.page = 1;
+    this.loadCampaigns();
+  }
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.totalCount / this.pageSize));
+  }
+
+  goToPage(nextPage: number): void {
+    if (nextPage < 1 || nextPage > this.totalPages || nextPage === this.page) return;
+    this.page = nextPage;
+    this.loadCampaigns();
+  }
+
+  getProgress(campaign: CampaignListItemDto): number {
+    if (campaign.goal <= 0) return 0;
+    return Math.min(100, Math.round((campaign.raisedAmount / campaign.goal) * 100));
+  }
+
+ getDaysLeft(campaign: CampaignListItemDto): number {
+  if (campaign.endDate) {
+    const endMs = new Date(campaign.endDate).getTime();
+    if (!Number.isNaN(endMs)) {
+      return Math.max(0, Math.ceil((endMs - Date.now()) / (1000 * 60 * 60 * 24)));
+    }
+  }
+
+  if (!campaign.createdAt || !campaign.durationDays) return 0;
+  const createdMs = new Date(campaign.createdAt).getTime();
+  if (Number.isNaN(createdMs)) return 0;
+
+  const endMs = createdMs + campaign.durationDays * 24 * 60 * 60 * 1000;
+  return Math.max(0, Math.ceil((endMs - Date.now()) / (1000 * 60 * 60 * 24)));
+}
+ readonly fallbackImage =
+  'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22240%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23e9ecef%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%236c757d%22 font-family=%22sans-serif%22 font-size=%2216%22%3ENo Image%3C/text%3E%3C/svg%3E';
+
+onImgError(event: Event): void {
+  const img = event.target as HTMLImageElement;
+  if (img.src !== this.fallbackImage) {
+    img.src = this.fallbackImage;
+  }
+}
 }

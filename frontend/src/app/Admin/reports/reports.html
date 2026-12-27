@@ -1,0 +1,135 @@
+
+<section class="content-header">
+  <div class="container-fluid">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+      <div>
+        <h1 class="fw-bold mb-1">Financial Reports</h1>
+        <p class="text-secondary mb-0">
+          Export campaign financial reports in PDF or Excel format.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="content">
+  <div class="container-fluid">
+    <div class="card report-card">
+      <div class="card-header">
+        <h3 class="card-title fw-semibold">
+          <i class="bi bi-file-earmark-bar-graph me-2"></i>
+          Campaign Financial Report
+        </h3>
+      </div>
+
+      <div class="card-body">
+        <p class="text-secondary mb-4">
+          Select a date range to generate a report of campaign financial data.
+        </p>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="fromDate" class="form-label fw-semibold">
+              Start Date
+            </label>
+
+            <input
+              id="fromDate"
+              type="date"
+              class="form-control"
+              [(ngModel)]="from"
+              [disabled]="loadingFormat !== null"
+            />
+          </div>
+
+          <div class="col-md-6">
+            <label for="toDate" class="form-label fw-semibold">
+              End Date
+            </label>
+
+            <input
+              id="toDate"
+              type="date"
+              class="form-control"
+              [(ngModel)]="to"
+              [min]="from || null"
+              [disabled]="loadingFormat !== null"
+            />
+          </div>
+        </div>
+
+        <div *ngIf="errorMessage" class="alert alert-danger mt-4 mb-0" role="alert">
+          <i class="bi bi-exclamation-circle me-2"></i>
+          {{ errorMessage }}
+        </div>
+
+        <div *ngIf="successMessage" class="alert alert-success mt-4 mb-0" role="status">
+          <i class="bi bi-check-circle me-2"></i>
+          {{ successMessage }}
+        </div>
+      </div>
+
+      <div class="card-footer bg-body">
+        <div class="d-flex flex-wrap gap-2 justify-content-end">
+          <button
+            type="button"
+            class="btn btn-danger"
+            [disabled]="loadingFormat !== null"
+            (click)="exportReport('pdf')"
+          >
+            <span
+              *ngIf="loadingFormat === 'pdf'"
+              class="spinner-border spinner-border-sm me-2"
+              aria-hidden="true"
+            ></span>
+
+            <i
+              *ngIf="loadingFormat !== 'pdf'"
+              class="bi bi-file-earmark-pdf me-2"
+            ></i>
+
+            {{ loadingFormat === 'pdf' ? 'Generating PDF...' : 'Export PDF' }}
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-success"
+            [disabled]="loadingFormat !== null"
+            (click)="exportReport('excel')"
+          >
+            <span
+              *ngIf="loadingFormat === 'excel'"
+              class="spinner-border spinner-border-sm me-2"
+              aria-hidden="true"
+            ></span>
+
+            <i
+              *ngIf="loadingFormat !== 'excel'"
+              class="bi bi-file-earmark-excel me-2"
+            ></i>
+
+            {{ loadingFormat === 'excel' ? 'Generating Excel...' : 'Export Excel' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card report-card mt-4">
+      <div class="card-body">
+        <h5 class="fw-semibold mb-3">
+          <i class="bi bi-info-circle me-2"></i>
+          About this report
+        </h5>
+
+        <p class="text-secondary mb-2">
+          The report includes the campaign ID, name, goal, raised amount,
+          number of pledges, refunded amount, and campaign status.
+        </p>
+
+        <p class="text-secondary mb-0">
+          Only administrators can export financial reports.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

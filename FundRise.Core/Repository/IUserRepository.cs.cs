@@ -18,5 +18,12 @@ namespace FundRise.Core.Repository
             int? excludeUserId = null);
 
         Task<List<User>> GetAllAsync(string? search = null);
+
+        Task<List<User>> GetPagedAsync(
+            string? search,
+            int page,
+            int pageSize);
+
+        Task<int> CountAsync(string? search);
     }
 }

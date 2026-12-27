@@ -1,4 +1,5 @@
-﻿using FundRise.Core.Services;
+﻿
+using FundRise.Core.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -22,13 +23,40 @@ namespace FundRise.Api.Controllers
             [FromQuery] DateTime to)
         {
             if (from > to)
-                return BadRequest(new { message = "'from' must be before 'to'." });
+                return BadRequest(new
+                {
+                    message = "'from' must be before 'to'."
+                });
 
             var pdfBytes = await _reportService
                 .GenerateFinancialReportPdfAsync(from, to);
 
-            return File(pdfBytes, "application/pdf",
-                $"fundrise-report-{from:yyyyMMdd}-{to:yyyyMMdd}.pdf");
+            return File(
+                pdfBytes,
+                "application/pdf",
+                $"fundrise-report-{from:yyyyMMdd}-{to:yyyyMMdd}.pdf"
+            );
+        }
+
+        [HttpGet("campaigns/excel")]
+        public async Task<IActionResult> ExportCampaignsExcel(
+            [FromQuery] DateTime from,
+            [FromQuery] DateTime to)
+        {
+            if (from > to)
+                return BadRequest(new
+                {
+                    message = "'from' must be before 'to'."
+                });
+
+            var excelBytes = await _reportService
+                .GenerateFinancialReportExcelAsync(from, to);
+
+            return File(
+                excelBytes,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"fundrise-report-{from:yyyyMMdd}-{to:yyyyMMdd}.xlsx"
+            );
         }
     }
 }

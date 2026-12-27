@@ -1,5 +1,4 @@
 
-<!-- Dashboard Header -->
 <section class="content-header">
   <div class="container-fluid">
     <div class="row align-items-center mb-3">
@@ -20,36 +19,32 @@
   </div>
 </section>
 
-<!-- Dashboard Content -->
 <section class="content">
   <div class="container-fluid">
 
-    <!-- Loading State -->
-    <div *ngIf="loading" class="alert alert-info">
-      <span class="spinner-border spinner-border-sm me-2"></span>
-      Loading dashboard data...
-    </div>
+    @if (loading) {
+      <div class="alert alert-info">
+        Loading dashboard data...
+      </div>
+    }
 
-    <!-- Error State -->
-    <div *ngIf="errorMessage && !loading" class="alert alert-danger">
-      <i class="bi bi-exclamation-triangle me-2"></i>
-      {{ errorMessage }}
-      <button
-        type="button"
-        class="btn btn-sm btn-outline-danger ms-3"
-        (click)="loadDashboard()">
-        Try Again
-      </button>
-    </div>
+    @if (!loading && errorMessage) {
+      <div class="alert alert-danger">
+        {{ errorMessage }}
+        <button
+          class="btn btn-sm btn-outline-danger ms-3"
+          type="button"
+          (click)="loadDashboard()">
+          Try Again
+        </button>
+      </div>
+    }
 
-    <!-- Dashboard Data -->
-    <div *ngIf="!loading && !errorMessage">
-
+    @if (!loading && !errorMessage) {
       <!-- KPI Cards -->
       <div class="row">
 
-        <!-- Live Campaigns -->
-        <div class="col-lg-3 col-6">
+        <div class="col-lg-3 col-sm-6 col-12">
           <div class="small-box text-bg-primary">
             <div class="inner">
               <h3>{{ kpis.liveCampaignsCount }}</h3>
@@ -61,11 +56,10 @@
           </div>
         </div>
 
-        <!-- Raised This Month -->
-        <div class="col-lg-3 col-6">
+        <div class="col-lg-3 col-sm-6 col-12">
           <div class="small-box text-bg-success">
             <div class="inner">
-              <h3>{{ kpis.raisedThisMonth | number:'1.2-2' }}</h3>
+              <h3>{{ kpis.raisedThisMonth | number:'1.0-2' }} JOD</h3>
               <p>Raised This Month</p>
             </div>
             <div class="small-box-icon">
@@ -74,11 +68,10 @@
           </div>
         </div>
 
-        <!-- Success Rate -->
-        <div class="col-lg-3 col-6">
+        <div class="col-lg-3 col-sm-6 col-12">
           <div class="small-box text-bg-warning">
             <div class="inner">
-              <h3>{{ kpis.successRate }}%</h3>
+              <h3>{{ kpis.successRate | number:'1.0-2' }}%</h3>
               <p>Campaign Success Rate</p>
             </div>
             <div class="small-box-icon">
@@ -87,8 +80,7 @@
           </div>
         </div>
 
-        <!-- Backers This Month -->
-        <div class="col-lg-3 col-6">
+        <div class="col-lg-3 col-sm-6 col-12">
           <div class="small-box text-bg-danger">
             <div class="inner">
               <h3>{{ kpis.backersThisMonth }}</h3>
@@ -102,89 +94,220 @@
 
       </div>
 
-      <!-- Charts Row -->
+      <!-- Monthly Raised Line Chart -->
       <div class="row">
-
-        <!-- Monthly Funds Raised -->
-        <div class="col-lg-8">
+        <div class="col-12">
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">
-                <i class="bi bi-bar-chart-line me-2"></i>
-                Monthly Funds Raised
+              <h3 class="card-title fw-bold">
+                <i class="bi bi-graph-up me-2"></i>
+                Monthly Raised
               </h3>
             </div>
 
             <div class="card-body">
-              <div class="text-center py-5">
-                <i class="bi bi-bar-chart-line display-4 text-secondary"></i>
-                <h5 class="mt-3">Monthly Performance</h5>
-                <p class="text-secondary mb-0">
-                  The monthly fundraising chart will appear here.
-                </p>
-              </div>
+              @if (chartLoading) {
+                <div class="text-secondary py-4">
+                  Loading monthly chart...
+                </div>
+              } @else if (chartError) {
+                <div class="alert alert-warning">
+                  {{ chartError }}
+                  <button
+                    class="btn btn-sm btn-outline-warning ms-2"
+                    type="button"
+                    (click)="loadMonthlyRaised()">
+                    Try Again
+                  </button>
+                </div>
+              } @else if (monthlyRaised.length === 0) {
+                <div class="text-secondary py-4">
+                  No monthly data is available yet.
+                </div>
+              } @else {
+                <div class="chart-container">
+                  <canvas id="monthlyRaisedChart"></canvas>
+                </div>
+              }
             </div>
           </div>
         </div>
-
-        <!-- Quick Actions -->
-        <div class="col-lg-4">
-          <div class="card">
-            <div class="card-header">
-              <h3 class="card-title">
-                <i class="bi bi-lightning-charge me-2"></i>
-                Quick Actions
-              </h3>
-            </div>
-
-            <div class="card-body">
-              <a
-                routerLink="/admin/users"
-                class="btn btn-outline-primary w-100 mb-3">
-                <i class="bi bi-people me-2"></i>
-                Manage Users
-              </a>
-
-              <a
-                routerLink="/admin/campaigns"
-                class="btn btn-outline-success w-100 mb-3">
-                <i class="bi bi-megaphone me-2"></i>
-                Manage Campaigns
-              </a>
-
-              <a
-                routerLink="/admin/categories"
-                class="btn btn-outline-secondary w-100">
-                <i class="bi bi-grid me-2"></i>
-                Manage Categories
-              </a>
-            </div>
-          </div>
-        </div>
-
       </div>
+<!-- Campaigns Ending Soon -->
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title fw-bold">
+          <i class="bi bi-hourglass-split me-2"></i>
+          Campaigns Ending Soon
+        </h3>
+      </div>
+
+      <div class="card-body">
+        @if (endingCampaignsLoading) {
+          <div class="text-secondary py-4">
+            Loading campaigns...
+          </div>
+        } @else if (endingCampaignsError) {
+          <div class="alert alert-warning">
+            {{ endingCampaignsError }}
+
+            <button
+              class="btn btn-sm btn-outline-warning ms-2"
+              type="button"
+              (click)="loadEndingCampaigns()">
+              Try Again
+            </button>
+          </div>
+        } @else if (endingCampaigns.length === 0) {
+          <div class="text-secondary py-4">
+            No upcoming campaign endings found.
+          </div>
+        } @else {
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>Campaign</th>
+                  <th>Goal</th>
+                  <th>Raised</th>
+                  <th>Funding Progress</th>
+                  <th>End Date</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (campaign of endingCampaigns; track campaign.campaignId) {
+                  <tr>
+                    <td class="fw-semibold">
+                      {{ campaign.title }}
+                    </td>
+
+                    <td>
+                      {{ campaign.goal | number:'1.0-2' }}
+                    </td>
+
+                    <td>
+                      {{ campaign.raisedAmount | number:'1.0-2' }}
+                    </td>
+
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <div
+                          class="progress flex-grow-1"
+                          style="height: 8px; min-width: 70px;">
+                          <div
+                            class="progress-bar"
+                            role="progressbar"
+                            [style.width.%]="
+                              Math.min(100, Math.max(0, campaign.percentageFunded))
+                            "
+                            [attr.aria-valuenow]="campaign.percentageFunded"
+                            aria-valuemin="0"
+                            aria-valuemax="100">
+                          </div>
+                        </div>
+
+                        <span class="small">
+                          {{ campaign.percentageFunded | number:'1.0-2' }}%
+                        </span>
+                      </div>
+                    </td>
+
+                    <td>
+                      {{ campaign.endDate | date:'mediumDate' }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Campaign Funding Progress Bar Chart -->
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title fw-bold">
+          <i class="bi bi-bar-chart-fill me-2"></i>
+          Campaign Funding Progress
+        </h3>
+      </div>
+
+      <div class="card-body">
+        @if (endingCampaignsLoading) {
+          <div class="text-secondary py-4">
+            Loading campaign chart...
+          </div>
+        } @else if (endingCampaignsError) {
+          <div class="alert alert-warning">
+            {{ endingCampaignsError }}
+
+            <button
+              class="btn btn-sm btn-outline-warning ms-2"
+              type="button"
+              (click)="loadEndingCampaigns()">
+              Try Again
+            </button>
+          </div>
+        } @else if (endingCampaigns.length === 0) {
+          <div class="text-secondary py-4">
+            No upcoming campaigns available.
+          </div>
+        } @else {
+          <div class="ending-chart-container">
+            <canvas id="endingCampaignsChart"></canvas>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
 
       <!-- Platform Overview -->
       <div class="row">
         <div class="col-12">
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">
-                <i class="bi bi-info-circle me-2"></i>
+              <h3 class="card-title fw-bold">
+                <i class="bi bi-speedometer2 me-2"></i>
                 Platform Overview
               </h3>
             </div>
 
             <div class="card-body">
-              <p class="text-secondary mb-0">
-                Welcome to FundRise Admin Dashboard. Use the dashboard
-                to monitor fundraising activity and manage the platform.
+              <p class="text-secondary">
+                Here is the current overview of your FundRise platform.
               </p>
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <div class="border rounded p-3 text-center h-100">
+                    <i class="bi bi-megaphone fs-2 text-primary"></i>
+                    <h4 class="mt-2">{{ kpis.liveCampaignsCount }}</h4>
+                    <p class="text-secondary mb-0">Live Campaigns</p>
+                  </div>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <div class="border rounded p-3 text-center h-100">
+                    <i class="bi bi-people fs-2 text-success"></i>
+                    <h4 class="mt-2">{{ kpis.backersThisMonth }}</h4>
+                    <p class="text-secondary mb-0">Backers This Month</p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
+    }
 
-    </div>
   </div>
 </section>

@@ -1,8 +1,10 @@
-﻿using FundRise.Core.DTOs.Reports;
+﻿
+using FundRise.Core.DTOs.Reports;
 using FundRise.Core.Enums;
 using FundRise.Core.Services;
 using FundRise.Infra.Data;
 using Microsoft.EntityFrameworkCore;
+using ClosedXML.Excel;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -18,14 +20,120 @@ namespace FundRise.Infra.Services
             _context = context;
         }
 
-        public async Task<byte[]> GenerateFinancialReportPdfAsync(DateTime from, DateTime to)
+        public async Task<byte[]> GenerateFinancialReportPdfAsync(
+            DateTime from,
+            DateTime to)
         {
-            var fromUtc = DateTime.SpecifyKind(from, DateTimeKind.Utc);
-            var toUtc = DateTime.SpecifyKind(to, DateTimeKind.Utc);
+            var (reportRows, fromUtc, toUtc) =
+                await GetReportRowsAsync(from, to);
+
+            return BuildPdf(reportRows, fromUtc, toUtc);
+        }
+
+        public async Task<byte[]> GenerateFinancialReportExcelAsync(
+            DateTime from,
+            DateTime to)
+        {
+            var (reportRows, fromUtc, toUtc) =
+                await GetReportRowsAsync(from, to);
+
+            using var workbook = new XLWorkbook();
+
+            var worksheet = workbook.Worksheets.Add("Campaign Report");
+
+            worksheet.Cell("A1").Value = "FundRise - Financial Report";
+            worksheet.Cell("A2").Value =
+                $"From: {fromUtc:yyyy-MM-dd} To: {toUtc:yyyy-MM-dd}";
+
+            worksheet.Range("A1:G1").Merge();
+            worksheet.Range("A1:G1").Style.Font.Bold = true;
+            worksheet.Range("A1:G1").Style.Font.FontSize = 16;
+
+            worksheet.Range("A2:G2").Merge();
+
+            var headers = new[]
+            {
+                "ID",
+                "Campaign",
+                "Goal",
+                "Raised",
+                "Pledges",
+                "Refunded",
+                "Status"
+            };
+
+            for (var i = 0; i < headers.Length; i++)
+            {
+                worksheet.Cell(4, i + 1).Value = headers[i];
+            }
+
+            var headerRange = worksheet.Range(4, 1, 4, 7);
+            headerRange.Style.Font.Bold = true;
+            headerRange.Style.Fill.BackgroundColor = XLColor.LightBlue;
+            headerRange.Style.Alignment.Horizontal =
+                XLAlignmentHorizontalValues.Center;
+
+            var rowNumber = 5;
+
+            foreach (var row in reportRows)
+            {
+                worksheet.Cell(rowNumber, 1).Value = row.CampaignId;
+                worksheet.Cell(rowNumber, 2).Value = row.Title;
+                worksheet.Cell(rowNumber, 3).Value = row.Goal;
+                worksheet.Cell(rowNumber, 4).Value = row.RaisedAmount;
+                worksheet.Cell(rowNumber, 5).Value = row.PledgesCount;
+                worksheet.Cell(rowNumber, 6).Value = row.RefundedAmount;
+                worksheet.Cell(rowNumber, 7).Value = row.FinalStatus;
+
+                rowNumber++;
+            }
+
+            if (rowNumber > 5)
+            {
+                worksheet.Range(5, 3, rowNumber - 1, 4)
+                    .Style.NumberFormat.Format = "#,##0.00";
+
+                worksheet.Range(5, 6, rowNumber - 1, 6)
+                    .Style.NumberFormat.Format = "#,##0.00";
+
+                var dataRange = worksheet.Range(4, 1, rowNumber - 1, 7);
+                dataRange.Style.Border.OutsideBorder =
+                    XLBorderStyleValues.Thin;
+                dataRange.Style.Border.InsideBorder =
+                    XLBorderStyleValues.Thin;
+
+                worksheet.Range(4, 1, rowNumber - 1, 7)
+                    .SetAutoFilter();
+            }
+
+            worksheet.Columns().AdjustToContents();
+            worksheet.Column(2).Width =
+                Math.Min(worksheet.Column(2).Width, 45);
+
+            using var stream = new MemoryStream();
+            workbook.SaveAs(stream);
+
+            return stream.ToArray();
+        }
+
+        private async Task<(
+            List<CampaignFinancialReportDto> Rows,
+            DateTime FromUtc,
+            DateTime ToUtc)> GetReportRowsAsync(
+                DateTime from,
+                DateTime to)
+        {
+            var fromUtc = DateTime.SpecifyKind(
+                from, DateTimeKind.Utc);
+
+            var toUtc = DateTime.SpecifyKind(
+                to, DateTimeKind.Utc);
 
             var campaigns = await _context.Campaigns
                 .AsNoTracking()
-                .Where(c => c.CreatedAt >= fromUtc && c.CreatedAt <= toUtc)
+                .Where(c =>
+                    c.CreatedAt >= fromUtc &&
+                    c.CreatedAt <= toUtc)
                 .Select(c => new
                 {
                     c.Id,
@@ -41,22 +149,26 @@ namespace FundRise.Infra.Services
                 })
                 .ToListAsync();
 
-            var reportRows = campaigns.Select(c => new CampaignFinancialReportDto
-            {
-                CampaignId = c.Id,
-                Title = c.Title,
-                Goal = c.Goal,
-                RaisedAmount = c.RaisedAmount,
-                PledgesCount = c.PledgesCount,
-                RefundedAmount = c.RefundedAmount,
-                FinalStatus = c.Status.ToString(),
-                ClosedAt = c.ClosedAt
-            }).ToList();
+            var reportRows = campaigns.Select(c =>
+                new CampaignFinancialReportDto
+                {
+                    CampaignId = c.Id,
+                    Title = c.Title,
+                    Goal = c.Goal,
+                    RaisedAmount = c.RaisedAmount,
+                    PledgesCount = c.PledgesCount,
+                    RefundedAmount = c.RefundedAmount,
+                    FinalStatus = c.Status.ToString(),
+                    ClosedAt = c.ClosedAt
+                }).ToList();
 
-            return BuildPdf(reportRows, fromUtc, toUtc);
+            return (reportRows, fromUtc, toUtc);
         }
 
-        private static byte[] BuildPdf(List<CampaignFinancialReportDto> rows, DateTime from, DateTime to)
+        private static byte[] BuildPdf(
+            List<CampaignFinancialReportDto> rows,
+            DateTime from,
+            DateTime to)
         {
             return Document.Create(container =>
             {
@@ -67,8 +179,11 @@ namespace FundRise.Infra.Services
                     page.DefaultTextStyle(x => x.FontSize(10));
 
                     page.Header()
-                        .Text($"FundRise - Financial Report ({from:yyyy-MM-dd} to {to:yyyy-MM-dd})")
-                        .FontSize(16).Bold().FontColor(Colors.Blue.Darken2);
+                        .Text(
+                            $"FundRise - Financial Report ({from:yyyy-MM-dd} to {to:yyyy-MM-dd})")
+                        .FontSize(16)
+                        .Bold()
+                        .FontColor(Colors.Blue.Darken2);
 
                     page.Content().PaddingVertical(10).Column(column =>
                     {
@@ -98,13 +213,20 @@ namespace FundRise.Infra.Services
 
                             foreach (var row in rows)
                             {
-                                table.Cell().Element(CellStyle).Text(row.CampaignId.ToString());
-                                table.Cell().Element(CellStyle).Text(row.Title);
-                                table.Cell().Element(CellStyle).Text($"{row.Goal:F2}");
-                                table.Cell().Element(CellStyle).Text($"{row.RaisedAmount:F2}");
-                                table.Cell().Element(CellStyle).Text(row.PledgesCount.ToString());
-                                table.Cell().Element(CellStyle).Text($"{row.RefundedAmount:F2}");
-                                table.Cell().Element(CellStyle).Text(row.FinalStatus);
+                                table.Cell().Element(CellStyle)
+                                    .Text(row.CampaignId.ToString());
+                                table.Cell().Element(CellStyle)
+                                    .Text(row.Title ?? "");
+                                table.Cell().Element(CellStyle)
+                                    .Text($"{row.Goal:F2}");
+                                table.Cell().Element(CellStyle)
+                                    .Text($"{row.RaisedAmount:F2}");
+                                table.Cell().Element(CellStyle)
+                                    .Text(row.PledgesCount.ToString());
+                                table.Cell().Element(CellStyle)
+                                    .Text($"{row.RefundedAmount:F2}");
+                                table.Cell().Element(CellStyle)
+                                    .Text(row.FinalStatus);
                             }
                         });
                     });
@@ -116,7 +238,11 @@ namespace FundRise.Infra.Services
             }).GeneratePdf();
 
             static IContainer CellStyle(IContainer container) =>
-                container.BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(4).PaddingHorizontal(2);
+                container
+                    .BorderBottom(1)
+                    .BorderColor(Colors.Grey.Lighten2)
+                    .PaddingVertical(4)
+                    .PaddingHorizontal(2);
         }
     }
 }

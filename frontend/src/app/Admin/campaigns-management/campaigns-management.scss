@@ -1,0 +1,113 @@
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.content-header {
+  padding: 1.25rem 0 0.5rem;
+}
+
+.campaign-card {
+  border: 0;
+  border-radius: 0.75rem;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 1rem 1.25rem;
+  background: #fff;
+  border-bottom: 1px solid #edf0f2;
+}
+
+.card-title {
+  font-size: 1.05rem;
+}
+
+.table {
+  min-width: 1050px;
+}
+
+.table thead th {
+  padding: 1rem 0.85rem;
+  background: #f8f9fa;
+  color: #495057;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.table tbody td {
+  padding: 1rem 0.85rem;
+  font-size: 0.9rem;
+}
+
+.campaign-title {
+  min-width: 150px;
+  font-weight: 600;
+  color: #212529;
+}
+
+.campaign-description {
+  max-width: 240px;
+  margin-top: 0.3rem;
+  color: #6c757d;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  min-width: 230px;
+}
+
+.action-buttons .btn {
+  white-space: nowrap;
+}
+
+.loading-state,
+.empty-state {
+  min-height: 250px;
+  padding: 3rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.empty-state > i {
+  margin-bottom: 1rem;
+  color: #198754;
+  font-size: 2.5rem;
+}
+
+.empty-state h5 {
+  font-weight: 700;
+}
+
+.card-footer {
+  padding: 0.85rem 1.25rem;
+  background: #fff;
+  border-top: 1px solid #edf0f2;
+}
+
+@media (max-width: 768px) {
+  .content-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .card-header {
+    padding: 0.9rem;
+  }
+
+  .action-buttons {
+    justify-content: flex-start;
+  }
+}

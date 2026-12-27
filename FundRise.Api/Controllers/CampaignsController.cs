@@ -1,4 +1,3 @@
-
 using System.Security.Claims;
 using FundRise.Core.DTOs;
 using FundRise.Core.Services;
@@ -153,10 +152,7 @@ namespace FundRise.Api.Controllers
                 Status = c.Status.ToString()
             };
 
-            return CreatedAtAction(
-                nameof(Create),
-                new { id = response.Id },
-                response);
+            return StatusCode(StatusCodes.Status201Created, response);
         }
 
         [HttpGet]
