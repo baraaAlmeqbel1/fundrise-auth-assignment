@@ -1,9 +1,10 @@
-
-import { Component } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
+import { catchError, of, switchMap } from 'rxjs';
+import { CampaignService } from '../../services/campaign.service';
 
-interface CampaignDetail {
+interface CampaignDetailView {
   id: number;
   title: string;
   category: string;
@@ -11,6 +12,8 @@ interface CampaignDetail {
   image: string;
   raised: number;
   goal: number;
+  backersCount: number;
+  status: string;
   owner: string;
   daysLeft: number;
   updates: string[];
@@ -21,129 +24,105 @@ interface CampaignDetail {
   selector: 'app-compaignsDetails',
   standalone: true,
   imports: [DecimalPipe, RouterLink],
-  templateUrl: './compaignsDetails.html',
-  styleUrl: './compaignsDetails.scss',
+  templateUrl: './compaignsdetails.html',
+  styleUrl: './compaignsdetails.scss',
 })
-export class CompaignsDetails {
- campaign: CampaignDetail | undefined;
+export class CompaignsDetails implements OnInit {
+  private route = inject(ActivatedRoute);
+  private campaignService = inject(CampaignService);
+  private cdr = inject(ChangeDetectorRef);
 
-private campaigns: CampaignDetail[] =  [
+  campaign: CampaignDetailView | null = null;
+  loading = true;
+  notFound = false;
+  errorMessage = '';
 
+  readonly fallbackImage =
+    'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221200%22 height=%22700%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23e9ecef%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%236c757d%22 font-family=%22sans-serif%22 font-size=%2232%22%3ENo Image%3C/text%3E%3C/svg%3E';
 
+  ngOnInit(): void {
+    this.route.paramMap
+      .pipe(
+        switchMap((params) => {
+          const id = Number(params.get('id'));
+          this.loading = true;
+          this.notFound = false;
+          this.errorMessage = '';
+          this.campaign = null;
+          this.cdr.detectChanges();
 
-    {
-      id: 1,
-      title: 'Build Better Tools',
-      category: 'Technology',
-      description:
-        'Help develop useful digital tools that solve everyday problems. Your support helps the team improve their idea and bring it closer to reality.',
-      image:
-        'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1200&h=700&fit=crop&auto=format',
-      raised: 3000,
-      goal: 5000,
-      owner: 'FundRise Campaign Owner',
-      daysLeft: 20,
-      updates: [
-        'The project plan is being prepared.',
-        'Thank you to everyone supporting this idea.',
-      ],
-      rewards: [
-        'Supporter: Help the project grow.',
-        'Early Supporter: Get project progress updates.',
-      ],
-    },
-    {
-      id: 2,
-      title: 'Greener Tomorrow',
-      category: 'Environment',
-      description:
-        'Support greener spaces and sustainable community projects.',
-      image:
-        'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1200&h=700&fit=crop&auto=format',
-      raised: 3750,
-      goal: 5000,
-      owner: 'FundRise Campaign Owner',
-      daysLeft: 15,
-      updates: ['The project is preparing its next steps.'],
-      rewards: ['Supporter: Help this environmental project.'],
-    },
-    {
-      id: 3,
-      title: 'Education for All',
-      category: 'Education',
-      description:
-        'Help expand access to learning resources and educational opportunities.',
-      image:
-        'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1200&h=700&fit=crop&auto=format',
-      raised: 18000,
-      goal: 20000,
-      owner: 'FundRise Campaign Owner',
-      daysLeft: 12,
-      updates: ['The team is working on the project plan.'],
-      rewards: ['Supporter: Help expand access to education.'],
-    },
-    {
-      id: 4,
-      title: 'Ideas Into Action',
-      category: 'Technology',
-      description:
-        'Help creators develop and launch promising new ideas.',
-      image:
-        'https://images.unsplash.com/photo-1556761175-b413da4baf72?w=1200&h=700&fit=crop&auto=format',
-      raised: 2050,
-      goal: 5000,
-      owner: 'FundRise Campaign Owner',
-      daysLeft: 25,
-      updates: ['The idea is taking shape.'],
-      rewards: ['Supporter: Help bring this idea to life.'],
-    },
-    {
-      id: 5,
-      title: 'Stronger Together',
-      category: 'Community',
-      description:
-        'Support local projects that respond to community needs.',
-      image:
-        'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=1200&h=700&fit=crop&auto=format',
-      raised: 2000,
-      goal: 5000,
-      owner: 'FundRise Campaign Owner',
-      daysLeft: 18,
-      updates: ['Community planning is underway.'],
-      rewards: ['Supporter: Help strengthen the community.'],
-    },
-    {
-      id: 6,
-      title: 'Small Business, Big Dreams',
-      category: 'Technology',
-      description:
-        'Help emerging founders develop and grow their business ideas.',
-      image:
-        'https://images.unsplash.com/photo-1556761175-b413da4baf72?w=1200&h=700&fit=crop&auto=format',
-      raised: 1700,
-      goal: 10000,
-      owner: 'FundRise Campaign Owner',
-      daysLeft: 30,
-      updates: ['The founder is preparing the next project milestone.'],
-      rewards: ['Supporter: Help a new business grow.'],
-    },
-  ];
+          if (!id || Number.isNaN(id) || id <= 0) {
+            this.notFound = true;
+            this.loading = false;
+            this.cdr.detectChanges();
+            return of(null);
+          }
 
-  constructor(private route: ActivatedRoute) {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.campaign = this.campaigns.find(item => item.id === id);
+          return this.campaignService.getCampaignById(id).pipe(
+            catchError((err) => {
+              if (err?.status === 404) {
+                this.notFound = true;
+              } else {
+                this.errorMessage = 'Unable to load campaigns at the moment. Please try again.';
+              }
+              this.loading = false;
+              this.cdr.detectChanges();
+              return of(null);
+            })
+          );
+        })
+      )
+      .subscribe((dto: any) => {
+        if (dto) {
+          this.campaign = this.mapToView(dto);
+        }
+        this.loading = false;
+        this.cdr.detectChanges();
+      });
+  }
+
+  private mapToView(dto: any): CampaignDetailView {
+    const endMs = dto.endDate ? new Date(dto.endDate).getTime() : NaN;
+    let daysLeft = 0;
+
+    if (!Number.isNaN(endMs)) {
+      daysLeft = Math.max(0, Math.ceil((endMs - Date.now()) / (1000 * 60 * 60 * 24)));
+    } else if (dto.createdAt && dto.durationDays) {
+      const createdMs = new Date(dto.createdAt).getTime();
+      if (!Number.isNaN(createdMs)) {
+        const calculatedEnd = createdMs + Number(dto.durationDays) * 24 * 60 * 60 * 1000;
+        daysLeft = Math.max(0, Math.ceil((calculatedEnd - Date.now()) / (1000 * 60 * 60 * 24)));
+      }
+    }
+
+    return {
+      id: dto.id,
+      title: dto.title ?? 'Untitled Campaign',
+      category: dto.categoryName ?? dto.category ?? 'General',
+      description: dto.story ?? dto.description ?? dto.summary ?? '',
+      image: dto.coverImageUrl || this.fallbackImage,
+      raised: Number(dto.raisedAmount ?? dto.raised ?? 0),
+      goal: Number(dto.goal ?? 0),
+      backersCount: Number(dto.backersCount ?? 0),
+      status: dto.status ?? 'Live',
+      owner: dto.ownerName ?? dto.owner ?? `Owner #${dto.ownerId ?? ''}`,
+      daysLeft,
+      updates: Array.isArray(dto.updates) ? dto.updates : [],
+      rewards: Array.isArray(dto.rewards) ? dto.rewards : [],
+    };
+  }
+
+  onImgError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (img.src !== this.fallbackImage) {
+      img.src = this.fallbackImage;
+    }
   }
 
   get progress(): number {
     if (!this.campaign || this.campaign.goal <= 0) {
       return 0;
     }
-
-    return Math.min(
-      100,
-      Math.round(
-        (this.campaign.raised / this.campaign.goal) * 100
-      )
-    );
+    return Math.min(100, Math.round((this.campaign.raised / this.campaign.goal) * 100));
   }
 }
