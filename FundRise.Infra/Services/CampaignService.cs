@@ -76,12 +76,14 @@ namespace FundRise.Infra.Services
                             c.Status == CampaignStatus.Failed)
                 .AsQueryable();
 
-            if (!string.IsNullOrWhiteSpace(queryParams.SearchTerm))
+            var searchText = queryParams.SearchTerm;
+            if (!string.IsNullOrWhiteSpace(searchText))
             {
-                var term = queryParams.SearchTerm.Trim().ToLower();
+                var term = searchText.Trim().ToLower();
                 query = query.Where(c => c.Title.ToLower().Contains(term) ||
                                          c.Summary.ToLower().Contains(term));
             }
+            
 
             if (queryParams.CategoryId.HasValue && queryParams.CategoryId > 0)
             {
@@ -107,8 +109,10 @@ namespace FundRise.Infra.Services
 
             query = queryParams.SortBy?.ToLower() switch
             {
-                "most_funded" => query.OrderByDescending(c => c.RaisedAmount),
-                "ending_soon" => query.OrderBy(c => c.EndDate),
+                "most_funded" or "mostfunded" => query.OrderByDescending(c => c.RaisedAmount),
+                "ending_soon" or "endingsoon" => query
+                    .OrderBy(c => c.EndDate == null)
+                    .ThenBy(c => c.EndDate),
                 _ => query.OrderByDescending(c => c.CreatedAt)
             };
 

@@ -43,4 +43,7 @@ private baseUrl = environment.apiUrl;
       params: httpParams,
     });
   }
+  getCampaignById(id: number): Observable<CampaignListItemDto> {
+  return this.http.get<CampaignListItemDto>(`${this.baseUrl}/campaigns/${id}`);
+}
 }

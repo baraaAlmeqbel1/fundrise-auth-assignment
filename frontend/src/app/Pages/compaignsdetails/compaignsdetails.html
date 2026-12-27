@@ -1,5 +1,31 @@
-
-@if (campaign) {
+@if (loading) {
+  <section class="section-pad bg-white">
+    <div class="container">
+      <div class="placeholder-glow">
+        <div class="placeholder col-3 rounded mb-4" style="height: 38px;"></div>
+        <div class="row g-5">
+          <div class="col-lg-8">
+            <div class="placeholder col-12 rounded-4 mb-4" style="height: 400px;"></div>
+            <div class="placeholder col-6 mb-2"></div>
+            <div class="placeholder col-10"></div>
+          </div>
+          <div class="col-lg-4">
+            <div class="placeholder col-12 rounded-4" style="height: 320px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+} @else if (errorMessage) {
+  <section class="section-pad">
+    <div class="container text-center">
+      <div class="alert alert-danger d-inline-block">{{ errorMessage }}</div>
+      <div class="mt-3">
+        <a routerLink="/compaigns" class="btn-hw-primary">Back to Campaigns</a>
+      </div>
+    </div>
+  </section>
+} @else if (campaign) {
   <section class="section-pad bg-white">
     <div class="container">
 
@@ -12,16 +38,20 @@
         <div class="col-lg-8">
 
           <img
-            [src]="campaign.image"
+            [src]="campaign.image || fallbackImage"
+            (error)="onImgError($event)"
             [alt]="campaign.title"
             class="img-fluid rounded-4 w-100"
             style="max-height: 440px; object-fit: cover;"
           />
 
-          <span class="eyebrow d-inline-block mt-4">
-            <i class="bi bi-lightbulb-fill"></i>
-            {{ campaign.category }}
-          </span>
+          <div class="d-flex align-items-center gap-2 mt-4">
+            <span class="eyebrow d-inline-block">
+              <i class="bi bi-lightbulb-fill"></i>
+              {{ campaign.category }}
+            </span>
+            <span class="badge bg-light text-dark border">{{ campaign.status }}</span>
+          </div>
 
           <h1 class="section-title mt-3">
             {{ campaign.title }}
@@ -33,18 +63,14 @@
 
           <hr class="my-4">
 
-          <h4 class="font-display fw-bold">About This Campaign</h4>
-          <p class="text-muted">
-            This campaign brings people together to support an idea
-            and help its owner work toward the project goal.
-          </p>
-
-          <h4 class="font-display fw-bold mt-4">Campaign Updates</h4>
+          <h4 class="font-display fw-bold">Campaign Updates</h4>
           @for (update of campaign.updates; track update) {
             <div class="contact-card mb-3">
               <i class="bi bi-megaphone-fill me-2"></i>
               {{ update }}
             </div>
+          } @empty {
+            <p class="text-muted small">No updates posted yet.</p>
           }
 
           <h4 class="font-display fw-bold mt-4">Rewards</h4>
@@ -53,6 +79,8 @@
               <i class="bi bi-gift-fill me-2"></i>
               {{ reward }}
             </div>
+          } @empty {
+            <p class="text-muted small">No reward tiers listed yet.</p>
           }
         </div>
 
@@ -82,6 +110,11 @@
             <h5 class="mt-3">{{ progress }}% funded</h5>
 
             <hr>
+
+            <p>
+              <i class="bi bi-people-fill me-2"></i>
+              {{ campaign.backersCount | number }} backers
+            </p>
 
             <p>
               <i class="bi bi-person-fill me-2"></i>

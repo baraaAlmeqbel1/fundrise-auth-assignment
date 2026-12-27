@@ -1,1 +1,16 @@
-/* You can add global styles to this file, and also import other style files */
+.cause-card,
+.contact-card,
+.section-pad {
+  h1, h2, h3, h4, h5,
+  .section-title,
+  .cause-title {
+    color: #111827 !important;
+  }
+
+  p,
+  small,
+  .text-muted,
+  .cause-desc {
+    color: #374151 !important;
+  }
+}/* You can add global styles to this file, and also import other style files */

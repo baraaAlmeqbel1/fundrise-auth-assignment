@@ -1,5 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { CommonModule, DecimalPipe } from '@angular/common';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';import { CommonModule, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CampaignService } from '../../services/campaign.service';
@@ -17,6 +16,7 @@ import {
 })
 export class Compaigns implements OnInit {
   private campaignService = inject(CampaignService);
+  private cdr = inject(ChangeDetectorRef);
 
   campaigns: CampaignListItemDto[] = [];
   categories: CategoryDto[] = [];
@@ -39,14 +39,15 @@ export class Compaigns implements OnInit {
     this.loadCampaigns();
   }
 
-  loadCategories(): void {
-    this.campaignService.getCategories().subscribe({
-      next: (data) => (this.categories = data),
-      error: () => {
-        // يمكن الإبقاء على القائمة فارغة دون تعطيل عرض الحملات
-      },
-    });
-  }
+ loadCategories(): void {
+  this.campaignService.getCategories().subscribe({
+    next: (data) => {
+      this.categories = data;
+      this.cdr.detectChanges();
+    },
+    error: () => {},
+  });
+}
 
   loadCampaigns(): void {
     this.loading = true;
@@ -62,17 +63,19 @@ export class Compaigns implements OnInit {
         endingSoon: this.endingSoon,
         sortBy: this.sortBy,
       })
-      .subscribe({
-        next: (res) => {
-          this.campaigns = res.items ?? [];
-          this.totalCount = res.totalCount ?? 0;
-          this.loading = false;
-        },
-        error: () => {
-          this.errorMessage = 'تعذر تحميل الحملات حالياً. حاولي مرة أخرى.';
-          this.loading = false;
-        },
-      });
+     .subscribe({
+  next: (res) => {
+    this.campaigns = res.items ?? [];
+    this.totalCount = res.totalCount ?? 0;
+    this.loading = false;
+    this.cdr.detectChanges();
+  },
+  error: () => {
+    this.errorMessage = 'Unable to load campaigns at the moment. Please try again.';
+    this.loading = false;
+    this.cdr.detectChanges();
+  },
+});
   }
 
   onFilterChange(): void {
@@ -105,8 +108,28 @@ export class Compaigns implements OnInit {
     return Math.min(100, Math.round((campaign.raisedAmount / campaign.goal) * 100));
   }
 
-  getDaysLeft(endDate: string): number {
-    const diffMs = new Date(endDate).getTime() - Date.now();
-    return Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+ getDaysLeft(campaign: CampaignListItemDto): number {
+  if (campaign.endDate) {
+    const endMs = new Date(campaign.endDate).getTime();
+    if (!Number.isNaN(endMs)) {
+      return Math.max(0, Math.ceil((endMs - Date.now()) / (1000 * 60 * 60 * 24)));
+    }
   }
+
+  if (!campaign.createdAt || !campaign.durationDays) return 0;
+  const createdMs = new Date(campaign.createdAt).getTime();
+  if (Number.isNaN(createdMs)) return 0;
+
+  const endMs = createdMs + campaign.durationDays * 24 * 60 * 60 * 1000;
+  return Math.max(0, Math.ceil((endMs - Date.now()) / (1000 * 60 * 60 * 24)));
+}
+ readonly fallbackImage =
+  'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22240%22%3E%3Crect width=%22100%25%22 height=%22100%25%22 fill=%22%23e9ecef%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%236c757d%22 font-family=%22sans-serif%22 font-size=%2216%22%3ENo Image%3C/text%3E%3C/svg%3E';
+
+onImgError(event: Event): void {
+  const img = event.target as HTMLImageElement;
+  if (img.src !== this.fallbackImage) {
+    img.src = this.fallbackImage;
+  }
+}
 }

@@ -25,7 +25,9 @@ export interface CampaignListItemDto {
   backersCount: number;
   coverImageUrl: string;
   status: CampaignStatus;
-  endDate: string; // UTC ISO string
+  endDate?: string; // UTC ISO string
+  createdAt?: string;
+  durationDays?: number;
 }
 
 export interface PagedResult<T> {
