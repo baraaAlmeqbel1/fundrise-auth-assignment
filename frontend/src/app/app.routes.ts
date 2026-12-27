@@ -16,6 +16,7 @@ import { BackerDashboard } from './Backer/backer-dashboard/backer-dashboard';
 import { MyPledges } from './Backer/my-pledges/my-pledges';
 import { Notifications } from './Backer/notifications/notifications';
 import { Following } from './Backer/following/following';
+import { backerGuard } from './Backer/backer.guard';
 
 export const routes: Routes = [
   {
@@ -42,6 +43,7 @@ export const routes: Routes = [
     {
     path: 'backer',
     component: BackerLayout,
+    canActivate: [backerGuard],
     children: [
       { path: 'dashboard', component: BackerDashboard },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
