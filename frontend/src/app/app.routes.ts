@@ -102,7 +102,6 @@ export const routes: Routes = [
 
     ],
   },
-<<<<<<< HEAD
     {
     path: 'backer',
     component: BackerLayout,
@@ -126,9 +125,7 @@ export const routes: Routes = [
       { path: 'cancel', component: PaymentCancel },
     ],
   },
-=======
 
   // Not found
->>>>>>> origin/main
   { path: '**', redirectTo: '' },
 ];
