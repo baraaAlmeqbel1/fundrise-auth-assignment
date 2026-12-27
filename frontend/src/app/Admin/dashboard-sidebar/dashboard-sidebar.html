@@ -46,17 +46,19 @@
             <p>Dashboard</p>
           </a>
         </li>
+<li class="nav-header">MANAGEMENT</li>
 
-        <li class="nav-header">MANAGEMENT</li>
-
-        <li class="nav-item">
-          <a routerLink="/admin/users"
-             routerLinkActive="active"
-             class="nav-link">
-            <i class="nav-icon bi bi-people"></i>
-            <p>Users</p>
-          </a>
-        </li>
+<li class="nav-item">
+  <a
+    routerLink="/admin/users"
+    routerLinkActive="active"
+    [routerLinkActiveOptions]="{ exact: true }"
+    class="nav-link"
+  >
+    <i class="nav-icon bi bi-people"></i>
+    <p>Users Management</p>
+  </a>
+</li>
 
         <li class="nav-item">
           <a routerLink="/admin/campaigns"
@@ -67,6 +69,17 @@
           </a>
         </li>
 
+<li class="nav-item">
+  <a
+    routerLink="/admin/reports"
+    routerLinkActive="active"
+    [routerLinkActiveOptions]="{ exact: true }"
+    class="nav-link"
+  >
+    <i class="nav-icon bi bi-file-earmark-bar-graph"></i>
+    <p>Reports</p>
+  </a>
+</li>
         <li class="nav-item">
           <a routerLink="/admin/categories"
              routerLinkActive="active"
@@ -75,15 +88,17 @@
             <p>Categories</p>
           </a>
         </li>
-
         <li class="nav-item">
-          <a routerLink="/admin/reviews"
+          <a routerLink="/admin/jobs"
              routerLinkActive="active"
              class="nav-link">
-            <i class="nav-icon bi bi-chat-square-text"></i>
-            <p>Campaign Reviews</p>
+            <i class="bi bi-gear-wide-connected"></i>
+            <p>Admin Jobs</p>
           </a>
         </li>
+
+
+   
 
         <li class="nav-header">ACCOUNT</li>
 
@@ -96,7 +111,7 @@
         </li>
 
         <li class="nav-item">
-          <a href="#"
+          <a href="/login"
              class="nav-link"
              (click)="logout($event)">
             <i class="nav-icon bi bi-box-arrow-right"></i>

@@ -37,6 +37,8 @@
               "node_modules/aos/dist/aos.css",
               "public/assets/style.css",
               "public/adminlte/css/adminlte.min.css"
+
+
             ],
             "scripts": [
               "public/assets/bootstrap.bundle.min.js",

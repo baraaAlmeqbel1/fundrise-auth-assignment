@@ -56,12 +56,9 @@ namespace FundRise.Infra.Repository
                  u.Id != excludeUserId.Value));
         }
 
-        public async Task<List<User>> GetAllAsync(string? search = null)
+        private IQueryable<User> BuildUsersQuery(string? search)
         {
-            var query = _context.Users
-                .AsNoTracking()
-                .Include(u => u.Role)
-                .AsQueryable();
+            var query = _context.Users.AsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(search))
             {
@@ -72,9 +69,35 @@ namespace FundRise.Infra.Repository
                     u.Email.ToLower().Contains(term));
             }
 
-            return await query
+            return query;
+        }
+
+        public async Task<List<User>> GetAllAsync(
+            string? search = null)
+        {
+            return await BuildUsersQuery(search)
+                .Include(u => u.Role)
                 .OrderBy(u => u.Id)
                 .ToListAsync();
+        }
+
+        public async Task<List<User>> GetPagedAsync(
+            string? search,
+            int page,
+            int pageSize)
+        {
+            return await BuildUsersQuery(search)
+                .Include(u => u.Role)
+                .OrderBy(u => u.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+        }
+
+        public async Task<int> CountAsync(string? search)
+        {
+            return await BuildUsersQuery(search)
+                .CountAsync();
         }
     }
 }

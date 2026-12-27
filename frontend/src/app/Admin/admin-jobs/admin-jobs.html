@@ -1,0 +1,176 @@
+
+<section class="content-header">
+  <div class="container-fluid">
+    <div class="page-heading">
+      <div>
+        <h1>Admin Jobs</h1>
+        <p>Run and manage background tasks for FundRise.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="content">
+  <div class="container-fluid">
+
+    <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      {{ errorMessage }}
+
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Close"
+        (click)="errorMessage = ''">
+      </button>
+    </div>
+
+    <div *ngIf="successMessage" class="alert alert-success alert-dismissible">
+      <i class="bi bi-check-circle-fill me-2"></i>
+      {{ successMessage }}
+
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Close"
+        (click)="successMessage = ''">
+      </button>
+    </div>
+
+    <div class="row g-4">
+
+      <!-- Close Ended Campaigns -->
+      <div class="col-lg-6">
+        <div class="card job-card h-100">
+          <div class="card-body">
+            <div class="job-icon close-icon">
+              <i class="bi bi-calendar-x"></i>
+            </div>
+
+            <span class="job-label">Campaign Automation</span>
+
+            <h3>Close Ended Campaigns</h3>
+
+            <p>
+              Trigger the backend job that processes campaigns whose
+              end dates have passed.
+            </p>
+
+            <div class="job-endpoint">
+              <span class="method">POST</span>
+              <code>/api/admin/jobs/close-ended-campaigns</code>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-primary run-button"
+              [disabled]="loadingJob !== null"
+              (click)="runJob('close-ended')">
+
+              <span
+                *ngIf="loadingJob === 'close-ended'"
+                class="spinner-border spinner-border-sm me-2">
+              </span>
+
+              <i
+                *ngIf="loadingJob !== 'close-ended'"
+                class="bi bi-play-fill me-1">
+              </i>
+
+              {{
+                loadingJob === 'close-ended'
+                  ? 'Running...'
+                  : 'Run Job'
+              }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notify Ending Soon -->
+      <div class="col-lg-6">
+        <div class="card job-card h-100">
+          <div class="card-body">
+            <div class="job-icon notify-icon">
+              <i class="bi bi-bell"></i>
+            </div>
+
+            <span class="job-label">Notification Automation</span>
+
+            <h3>Notify Campaigns Ending Soon</h3>
+
+            <p>
+              Queue a background job to notify users about campaigns
+              that are approaching their end dates.
+            </p>
+
+            <div class="job-endpoint">
+              <span class="method">POST</span>
+              <code>/api/admin/jobs/notify-ending-soon</code>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-primary run-button"
+              [disabled]="loadingJob !== null"
+              (click)="runJob('notify-ending')">
+
+              <span
+                *ngIf="loadingJob === 'notify-ending'"
+                class="spinner-border spinner-border-sm me-2">
+              </span>
+
+              <i
+                *ngIf="loadingJob !== 'notify-ending'"
+                class="bi bi-play-fill me-1">
+              </i>
+
+              {{
+                loadingJob === 'notify-ending'
+                  ? 'Queueing...'
+                  : 'Queue Job'
+              }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Result -->
+    <div
+      *ngIf="successMessage"
+      class="card result-card mt-4">
+
+      <div class="card-body">
+        <div class="result-heading">
+          <i class="bi bi-check-circle-fill"></i>
+
+          <div>
+            <h4>Latest Execution Request</h4>
+            <p>{{ lastJobName }}</p>
+          </div>
+        </div>
+
+        <div *ngIf="lastJobId !== null" class="job-id-row">
+          <span>Hangfire Job ID</span>
+          <code>{{ lastJobId }}</code>
+        </div>
+
+        <p class="result-note mb-0">
+          {{ successMessage }}
+        </p>
+      </div>
+    </div>
+
+    <div class="info-note mt-4">
+      <i class="bi bi-info-circle"></i>
+      <p>
+        These buttons trigger backend jobs. A successful response confirms
+        that the request was accepted or completed according to the API;
+        it does not necessarily mean every background task has finished.
+      </p>
+    </div>
+
+  </div>
+</section>

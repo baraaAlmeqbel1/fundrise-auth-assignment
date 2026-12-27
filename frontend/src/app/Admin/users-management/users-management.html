@@ -1,0 +1,388 @@
+
+<section class="content-header">
+  <div class="container-fluid">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+      <div>
+        <h1 class="fw-bold mb-1">Users Management</h1>
+        <p class="text-secondary mb-0">
+          Manage users, roles and account status.
+        </p>
+      </div>
+
+      <button
+        class="btn btn-primary"
+        type="button"
+        (click)="loadUsers(currentPage)"
+        [disabled]="loading">
+        <i class="bi bi-arrow-clockwise me-2"></i>
+        Refresh
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="content">
+  <div class="container-fluid">
+
+    <!-- Statistics -->
+    <div class="row mb-3">
+      <div class="col-md-4 col-sm-6">
+        <div class="small-box text-bg-primary">
+          <div class="inner">
+            <h3>{{ totalCount }}</h3>
+            <p>Total Matching Users</p>
+          </div>
+          <div class="small-box-icon">
+            <i class="bi bi-people"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4 col-sm-6">
+        <div class="small-box text-bg-success">
+          <div class="inner">
+            <h3>{{ activeUsersCount }}</h3>
+            <p>Active Users on This Page</p>
+          </div>
+          <div class="small-box-icon">
+            <i class="bi bi-person-check"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4 col-sm-6">
+        <div class="small-box text-bg-danger">
+          <div class="inner">
+            <h3>{{ inactiveUsersCount }}</h3>
+            <p>Inactive Users on This Page</p>
+          </div>
+          <div class="small-box-icon">
+            <i class="bi bi-person-x"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success message -->
+    @if (successMessage) {
+      <div class="alert alert-success alert-dismissible">
+        <i class="bi bi-check-circle me-2"></i>
+        {{ successMessage }}
+
+        <button
+          type="button"
+          class="btn-close"
+          aria-label="Close"
+          (click)="successMessage = ''">
+        </button>
+      </div>
+    }
+
+    <!-- Error message -->
+    @if (errorMessage) {
+      <div class="alert alert-danger">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        {{ errorMessage }}
+      </div>
+    }
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title fw-bold">
+          <i class="bi bi-people me-2"></i>
+          All Users
+        </h3>
+      </div>
+
+      <div class="card-body">
+
+        <!-- Search -->
+        <form
+          class="row g-2 mb-4"
+          (ngSubmit)="searchUsers()">
+
+          <div class="col-md-9">
+           <input
+  type="text"
+  class="form-control"
+  name="searchTerm"
+  [(ngModel)]="searchTerm"
+  (ngModelChange)="onSearchTermChange()"
+  placeholder="Search by name or email..."
+  aria-label="Search users"
+/>
+          </div>
+
+          <div class="col-md-3 d-flex gap-2">
+            <button
+              class="btn btn-primary flex-grow-1"
+              type="submit"
+              [disabled]="loading">
+              <i class="bi bi-search me-1"></i>
+              Search
+            </button>
+
+            <button
+              class="btn btn-outline-secondary"
+              type="button"
+              (click)="clearSearch()"
+              [disabled]="loading">
+              Clear
+            </button>
+          </div>
+        </form>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+          <div class="text-secondary small">
+            @if (totalCount > 0) {
+              Showing
+              <strong>{{ firstDisplayedUser }}</strong>
+              –
+              <strong>{{ lastDisplayedUser }}</strong>
+              of
+              <strong>{{ totalCount }}</strong>
+              users
+            } @else {
+              No matching users
+            }
+          </div>
+
+          <div class="text-secondary small">
+            {{ pageSize }} users per page
+          </div>
+        </div>
+
+        <!-- Initial loading -->
+        @if (loading && users.length === 0) {
+  <div class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="text-secondary mt-2 mb-0">Loading users...</p>
+  </div>
+} @else if (users.length === 0) {
+  <div class="text-center text-secondary py-5">
+    <i class="bi bi-person-exclamation display-5"></i>
+    <p class="mt-3 mb-0">No users found.</p>
+  </div>
+} @else {
+  @if (loading) {
+    <div class="text-secondary small mb-2">
+      <span class="spinner-border spinner-border-sm me-2"></span>
+      Updating users...
+    </div>
+  }
+
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>ID</th>
+                  <th>User</th>
+                  <th>Phone</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Joined</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (user of users; track user.id) {
+                  <tr>
+                    <td class="user-id">
+                      #{{ user.id }}
+                    </td>
+
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+
+                        @if (user.photoUrl) {
+                          <img
+                            class="user-avatar"
+                            [src]="getPhotoUrl(user.photoUrl)"
+                            [alt]="user.fullName"
+                            (error)="onPhotoError($event)" />
+                        } @else {
+                          <div class="user-avatar avatar-placeholder">
+                            <i class="bi bi-person-fill"></i>
+                          </div>
+                        }
+
+                        <div class="user-info">
+                          <div class="fw-semibold">
+                            {{ user.fullName }}
+                          </div>
+
+                          <small class="text-secondary">
+                            {{ user.email }}
+                          </small>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td>{{ user.phoneNumber || '—' }}</td>
+
+                    <td>
+                      <select
+                        class="form-select form-select-sm role-select"
+                        [ngModel]="user.role"
+                        [ngModelOptions]="{ standalone: true }"
+                        (ngModelChange)="changeRole(user, $event)"
+                        [disabled]="changingRoleId !== null">
+                        @for (role of roles; track role) {
+                          <option [value]="role">
+                            {{ role }}
+                          </option>
+                        }
+                      </select>
+                    </td>
+
+                    <td>
+                      @if (user.isActive) {
+                        <span class="badge text-bg-success">
+                          Active
+                        </span>
+                      } @else {
+                        <span class="badge text-bg-secondary">
+                          Inactive
+                        </span>
+                      }
+                    </td>
+
+                    <td>
+                      {{ user.createdAt | date:'mediumDate' }}
+                    </td>
+
+                    <td>
+                      @if (user.isActive) {
+                        <button
+                          class="btn btn-sm btn-outline-danger"
+                          type="button"
+                          (click)="deactivateUser(user)"
+                          [disabled]="deactivatingUserId !== null">
+
+                          @if (deactivatingUserId === user.id) {
+                            <span class="spinner-border spinner-border-sm me-1"></span>
+                          } @else {
+                            <i class="bi bi-person-x me-1"></i>
+                          }
+
+                          Deactivate
+                        </button>
+                      } @else {
+                        <span class="text-secondary small">
+                          No action available
+                        </span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+        <!-- Pagination -->
+        @if (totalPages > 1) {
+          <nav
+            class="users-pagination mt-4"
+            aria-label="Users pagination">
+
+            <ul class="pagination justify-content-center flex-wrap mb-0">
+
+              <li
+                class="page-item"
+                [class.disabled]="currentPage === 1 || loading">
+                <button
+                  class="page-link"
+                  type="button"
+                  (click)="previousPage()"
+                  [disabled]="currentPage === 1 || loading">
+                  <i class="bi bi-chevron-left me-1"></i>
+                  Previous
+                </button>
+              </li>
+
+              @if (pageNumbers[0] > 1) {
+                <li class="page-item">
+                  <button
+                    class="page-link"
+                    type="button"
+                    (click)="goToPage(1)"
+                    [disabled]="loading">
+                    1
+                  </button>
+                </li>
+
+                @if (pageNumbers[0] > 2) {
+                  <li class="page-item disabled">
+                    <span class="page-link">…</span>
+                  </li>
+                }
+              }
+
+              @for (page of pageNumbers; track page) {
+                <li
+                  class="page-item"
+                  [class.active]="page === currentPage">
+                  <button
+                    class="page-link"
+                    type="button"
+                    (click)="goToPage(page)"
+                    [disabled]="loading"
+                    [attr.aria-current]="page === currentPage ? 'page' : null">
+                    {{ page }}
+                  </button>
+                </li>
+              }
+
+              @if (pageNumbers[pageNumbers.length - 1] < totalPages) {
+                @if (pageNumbers[pageNumbers.length - 1] < totalPages - 1) {
+                  <li class="page-item disabled">
+                    <span class="page-link">…</span>
+                  </li>
+                }
+
+                <li class="page-item">
+                  <button
+                    class="page-link"
+                    type="button"
+                    (click)="goToPage(totalPages)"
+                    [disabled]="loading">
+                    {{ totalPages }}
+                  </button>
+                </li>
+              }
+
+              <li
+                class="page-item"
+                [class.disabled]="currentPage === totalPages || loading">
+                <button
+                  class="page-link"
+                  type="button"
+                  (click)="nextPage()"
+                  [disabled]="currentPage === totalPages || loading">
+                  Next
+                  <i class="bi bi-chevron-right ms-1"></i>
+                </button>
+              </li>
+
+            </ul>
+          </nav>
+        }
+      </div>
+
+      <div class="card-footer text-secondary small d-flex flex-wrap justify-content-between gap-2">
+        <span>
+          Page {{ currentPage }} of {{ totalPages || 1 }}
+        </span>
+
+        <span>
+          Total users matching your search: {{ totalCount }}
+        </span>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,25 @@
+.btn-login-hw {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  color: #244b3b;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-login-hw:hover,
+.btn-login-hw.active {
+  background-color: #f0f5f1;
+  color: #183c2d;
+}
+
+.btn-hw-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
