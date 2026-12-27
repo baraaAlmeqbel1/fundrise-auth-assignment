@@ -36,6 +36,27 @@ export interface FollowedCampaign {
   status: string;
 }
 
+export interface RewardTier {
+  id: number;
+  title: string;
+  description: string;
+  minAmount: number;
+  limit: number | null;
+  remainingCount: number | null;
+}
+
+export interface CreatePledgeResponse {
+  pledgeId: number;
+  status: string;
+  approvalUrl: string;
+}
+
+export interface CaptureResponse {
+  orderId: string;
+  status: string;
+  message: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class BackerService {
   private apiUrl = environment.apiUrl;
@@ -98,6 +119,32 @@ export class BackerService {
   unfollowCampaign(campaignId: number): Observable<unknown> {
     return this.http.delete(
       `${this.apiUrl}/campaigns/${campaignId}/follow`,
+      { headers: this.getHeaders() }
+    );
+  }
+
+    getRewardTiers(campaignId: number): Observable<RewardTier[]> {
+    return this.http.get<RewardTier[]>(
+      `${this.apiUrl}/campaigns/${campaignId}/tiers`
+    );
+  }
+
+  createPledge(
+    campaignId: number,
+    amount: number,
+    rewardTierId: number | null
+  ): Observable<CreatePledgeResponse> {
+    return this.http.post<CreatePledgeResponse>(
+      `${this.apiUrl}/campaigns/${campaignId}/pledges`,
+      { amount, rewardTierId },
+      { headers: this.getHeaders() }
+    );
+  }
+
+  capturePayment(orderId: string): Observable<CaptureResponse> {
+    return this.http.post<CaptureResponse>(
+      `${this.apiUrl}/payments/${orderId}/capture`,
+      {},
       { headers: this.getHeaders() }
     );
   }

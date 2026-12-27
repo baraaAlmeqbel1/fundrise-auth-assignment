@@ -47,6 +47,11 @@
                 </small>
 
                 <div class="mt-auto d-flex gap-2">
+                                      @if (campaign.status === 'Live') {
+                    <a class="btn btn-sm btn-success" [routerLink]="['/backer/back', campaign.id]">
+                      <i class="bi bi-cash-coin"></i> Back
+                    </a>
+                  }
                   <a class="btn btn-sm btn-primary" [routerLink]="['/compaigns', campaign.id]">
                     View
                   </a>

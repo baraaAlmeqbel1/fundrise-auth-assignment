@@ -17,6 +17,9 @@ import { MyPledges } from './Backer/my-pledges/my-pledges';
 import { Notifications } from './Backer/notifications/notifications';
 import { Following } from './Backer/following/following';
 import { backerGuard } from './Backer/backer.guard';
+import { BackCampaign } from './Backer/back-campaign/back-campaign';
+import { PaymentSuccess } from './Backer/payment-success/payment-success';
+import { PaymentCancel } from './Backer/payment-cancel/payment-cancel';
 
 export const routes: Routes = [
   {
@@ -50,6 +53,17 @@ export const routes: Routes = [
       { path: 'pledges', component: MyPledges },
       { path: 'notifications', component: Notifications },
       { path: 'following', component: Following },
+      { path: 'back/:id', component: BackCampaign },
+    ],
+  },
+
+    {
+    path: 'payment',
+    component: BackerLayout,
+    canActivate: [backerGuard],
+    children: [
+      { path: 'success', component: PaymentSuccess },
+      { path: 'cancel', component: PaymentCancel },
     ],
   },
   { path: '**', redirectTo: '' },
