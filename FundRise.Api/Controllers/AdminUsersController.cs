@@ -27,12 +27,33 @@ namespace FundRise.Api.Controllers
             return int.TryParse(idValue, out adminId);
         }
 
-        // GET: /api/admin/users?search=ahmad
+        // GET: /api/admin/users?search=ahmad&page=1&pageSize=10
         [HttpGet]
         public async Task<IActionResult> GetUsers(
-            [FromQuery] string? search)
+            [FromQuery] string? search,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 10)
         {
-            var users = await _userService.GetUsersAsync(search);
+            if (page < 1)
+            {
+                return BadRequest(new
+                {
+                    message = "Page must be at least 1."
+                });
+            }
+
+            if (pageSize < 1 || pageSize > 50)
+            {
+                return BadRequest(new
+                {
+                    message = "Page size must be between 1 and 50."
+                });
+            }
+
+            var users = await _userService.GetUsersAsync(
+                search,
+                page,
+                pageSize);
 
             return Ok(users);
         }

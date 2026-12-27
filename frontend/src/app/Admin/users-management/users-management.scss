@@ -1,0 +1,160 @@
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.content-header h1 {
+  color: #212529;
+  font-size: 2rem;
+}
+
+.content {
+  min-width: 0;
+}
+
+.card {
+  margin-bottom: 1.5rem;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.card-header,
+.card-footer {
+  padding: 1rem;
+}
+
+.card-title {
+  margin-bottom: 0;
+}
+
+.small-box {
+  min-height: 110px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.small-box .inner h3 {
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.small-box .inner p {
+  margin-bottom: 0;
+}
+
+.small-box-icon {
+  font-size: 3rem;
+  opacity: 0.2;
+}
+
+.user-avatar {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatar-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e9ecef;
+  color: #495057;
+  font-size: 1.3rem;
+}
+
+.user-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.user-info small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.user-id {
+  color: #6c757d;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.role-select {
+  min-width: 145px;
+}
+
+.table {
+  margin-bottom: 0;
+}
+
+.table th,
+.table td {
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table td:nth-child(2) {
+  white-space: normal;
+  min-width: 240px;
+}
+
+.table thead th {
+  font-size: 0.9rem;
+  color: #495057;
+  font-weight: 700;
+}
+
+.table tbody tr {
+  transition: background-color 0.15s ease-in-out;
+}
+
+.users-pagination .pagination {
+  gap: 4px;
+}
+
+.users-pagination .page-link {
+  min-width: 38px;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.users-pagination .page-item.active .page-link {
+  font-weight: 600;
+}
+
+.users-pagination .page-item.disabled .page-link {
+  cursor: not-allowed;
+}
+
+.users-pagination .page-link:focus {
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+
+@media (max-width: 768px) {
+  .content-header h1 {
+    font-size: 1.6rem;
+  }
+
+  .small-box .inner h3 {
+    font-size: 1.5rem;
+  }
+
+  .card-header,
+  .card-footer {
+    padding: 0.8rem;
+  }
+
+  .users-pagination .page-link {
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0.4rem 0.55rem;
+    font-size: 0.85rem;
+  }
+}
