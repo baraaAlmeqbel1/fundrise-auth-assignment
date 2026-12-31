@@ -1,44 +1,48 @@
-export type CampaignStatus =
-  | 'Draft'
-  | 'PendingReview'
-  | 'Live'
-  | 'Rejected'
-  | 'Completed'
-  | 'Cancelled'
-  | 'Failed';
 
-export interface OwnerCampaignSummary {
+export interface CategoryDto {
   id: number;
-  title: string;
-  status: CampaignStatus | string;
-  goalAmount: number;
-  currentAmount: number;
-  backersCount?: number;
-  endDate?: string;
-  rejectionReason?: string | null;
-}
-
-export interface RewardTierDto {
-  id?: number;
-  title: string;
-  description: string;
-  amount: number;
-  quantityLimit?: number | null;
-  estimatedDelivery?: string;
-}
-
-export interface CampaignUpdateDto {
-  id?: number;
-  title: string;
-  content: string;
-  createdAt?: string;
+  name: string;
 }
 
 export interface UpsertCampaignDto {
   title: string;
-  shortDescription?: string;
-  description: string;
-  categoryId?: number;
-  goalAmount: number;
-  durationDays?: number;
+  summary: string;
+  story: string;
+  categoryId: number;
+  goal: number;
+  durationDays: number;
+  coverImage?: File | null;
+  coverImageUrl?: string | null;
+}
+
+export interface RewardTierDto {
+  id: number;
+  campaignId?: number;
+  title: string;
+  description?: string | null;
+  amount: number;
+  minAmount?: number;
+  quantityLimit?: number | null;
+}
+
+export interface CampaignUpdateDto {
+  id?: number;
+  campaignId?: number;
+  title: string;
+  content: string;
+  text?: string;
+  imageUrl?: string | null;
+  createdAt?: string;
+}
+
+export interface DailyRaisedDto {
+  date: string;
+  amount: number;
+}
+
+export interface TierPledgeDto {
+  rewardTierId: number;
+  rewardTitle: string;
+  pledgesCount: number;
+  totalAmount: number;
 }

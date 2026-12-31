@@ -5,7 +5,7 @@ using FundRise.Core.Repostiory;
 using FundRise.Infra.Data;
 using FundRise.Infra.Jobs;
 using FundRise.Infra.Repository;
-using FundRise.Core.Interfaces;
+
 
 
 using FundRise.Infra.Services;

@@ -17,19 +17,57 @@ namespace FundRise.Infra.Services
 
         public async Task<OwnerDashboardDto> GetOwnerDashboardAsync(int ownerId)
         {
-            var campaignIds = await _context.Campaigns
+            // Get all campaigns owned by the logged-in user.
+            var campaigns = await _context.Campaigns
+                .AsNoTracking()
                 .Where(c => c.OwnerId == ownerId)
-                .Select(c => c.Id)
+                .Include(c => c.Category)
+                .OrderByDescending(c => c.CreatedAt)
                 .ToListAsync();
 
+            var campaignIds = campaigns
+                .Select(c => c.Id)
+                .ToList();
+
+            // Map campaigns, including the category name.
+            var campaignDtos = campaigns
+                .Select(c => new OwnerDashboardCampaignDto
+                {
+                    Id = c.Id,
+                    OwnerId = c.OwnerId,
+
+                    CategoryId = c.CategoryId,
+                    CategoryName = c.Category != null
+                        ? c.Category.Name
+                        : string.Empty,
+
+                    Title = c.Title,
+                    Summary = c.Summary,
+                    Story = c.Story,
+                    CoverImageUrl = c.CoverImageUrl,
+
+                    Goal = c.Goal,
+                    RaisedAmount = c.RaisedAmount,
+                    BackersCount = c.BackersCount,
+
+                    DurationDays = c.DurationDays,
+                    Status = c.Status.ToString(),
+                    CreatedAt = c.CreatedAt,
+                    EndDate = c.EndDate,
+                    RejectionReason = c.DecisionReason
+                })
+                .ToList();
+
+            // Calculate daily amounts from paid pledges over the last 30 days.
             var thirtyDaysAgo = DateTime.UtcNow.Date.AddDays(-30);
 
             var paidPledges = await _context.Pledges
                 .AsNoTracking()
-                .Where(p => campaignIds.Contains(p.CampaignId)
-                    && p.Status == PledgeStatus.Paid
-                    && p.PaidAt != null
-                    && p.PaidAt >= thirtyDaysAgo)
+                .Where(p =>
+                    campaignIds.Contains(p.CampaignId) &&
+                    p.Status == PledgeStatus.Paid &&
+                    p.PaidAt != null &&
+                    p.PaidAt >= thirtyDaysAgo)
                 .Select(p => new
                 {
                     p.PaidAt,
@@ -47,10 +85,12 @@ namespace FundRise.Infra.Services
                 .OrderBy(d => d.Date)
                 .ToList();
 
+            // Aggregate pledges associated with reward tiers.
             var tierPledges = await _context.Pledges
                 .AsNoTracking()
-                .Where(p => campaignIds.Contains(p.CampaignId)
-                    && p.RewardTierId != null)
+                .Where(p =>
+                    campaignIds.Contains(p.CampaignId) &&
+                    p.RewardTierId != null)
                 .GroupBy(p => new
                 {
                     p.RewardTierId,
@@ -67,6 +107,7 @@ namespace FundRise.Infra.Services
 
             return new OwnerDashboardDto
             {
+                Campaigns = campaignDtos,
                 DailyRaised = dailyRaised,
                 TierPledges = tierPledges
             };

@@ -102,13 +102,6 @@ namespace FundRise.Api.Controllers
                 coverImageUrl = $"/uploads/campaigns/{fileName}";
             }
 
-            if (string.IsNullOrWhiteSpace(coverImageUrl))
-            {
-                return BadRequest(new
-                {
-                    message = "Please upload a cover image or provide an image URL."
-                });
-            }
 
             var result = await _campaignService.CreateAsync(
                 ownerId,
@@ -118,7 +111,9 @@ namespace FundRise.Api.Controllers
                 dto.CategoryId,
                 dto.Goal,
                 dto.DurationDays,
-                coverImageUrl);
+                string.IsNullOrWhiteSpace(coverImageUrl)
+                    ? null
+                    : coverImageUrl);
 
             if (!result.Success || result.Data is null)
             {
@@ -174,6 +169,120 @@ namespace FundRise.Api.Controllers
                 await _campaignService.GetPublicCampaignsAsync(queryParams);
 
             return Ok(result);
+        }
+
+        [HttpPut("{id:int}")]
+        [Consumes("multipart/form-data")]
+        public async Task<IActionResult> Update(
+            int id,
+            [FromForm] UpdateCampaignDto dto)
+        {
+            var userIdClaim =
+                User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? User.FindFirstValue("sub");
+
+            if (!int.TryParse(userIdClaim, out var ownerId))
+                return Unauthorized(new { message = "Invalid user identifier." });
+
+            string? uploadedFilePath = null;
+            string? coverImageUrl = string.IsNullOrWhiteSpace(dto.CoverImageUrl)
+                ? null
+                : dto.CoverImageUrl.Trim();
+
+            if (dto.CoverImage is not null)
+            {
+                var file = dto.CoverImage;
+
+                if (file.Length == 0)
+                    return BadRequest(new { message = "The uploaded image is empty." });
+
+                const long maxFileSize = 5 * 1024 * 1024;
+
+                if (file.Length > maxFileSize)
+                    return BadRequest(new { message = "Image size must not exceed 5 MB." });
+
+                var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+                var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+
+                if (!allowedExtensions.Contains(extension))
+                    return BadRequest(new
+                    {
+                        message = "Only JPG, JPEG, PNG, and WEBP images are allowed."
+                    });
+
+                var webRoot = _environment.WebRootPath;
+
+                if (string.IsNullOrWhiteSpace(webRoot))
+                {
+                    webRoot = Path.Combine(
+                        _environment.ContentRootPath, "wwwroot");
+                }
+
+                var uploadDirectory = Path.Combine(
+                    webRoot, "uploads", "campaigns");
+
+                Directory.CreateDirectory(uploadDirectory);
+
+                var fileName = $"{Guid.NewGuid():N}{extension}";
+                uploadedFilePath = Path.Combine(uploadDirectory, fileName);
+
+                await using (var stream = new FileStream(
+                    uploadedFilePath, FileMode.CreateNew))
+                {
+                    await file.CopyToAsync(stream);
+                }
+
+                coverImageUrl = $"/uploads/campaigns/{fileName}";
+            }
+
+            var result = await _campaignService.UpdateAsync(
+                id,
+                ownerId,
+                dto.Title,
+                dto.Summary,
+                dto.Story,
+                dto.CategoryId,
+                dto.Goal,
+                dto.DurationDays,
+                coverImageUrl);
+
+            if (!result.Success || result.Data is null)
+            {
+                if (uploadedFilePath is not null &&
+                    System.IO.File.Exists(uploadedFilePath))
+                {
+                    System.IO.File.Delete(uploadedFilePath);
+                }
+
+                var message = result.Error ?? "Failed to update campaign.";
+
+                if (message == "Campaign not found.")
+                    return NotFound(new { message });
+
+                if (message == "You can only edit your own campaigns.")
+                    return StatusCode(StatusCodes.Status403Forbidden,
+                        new { message });
+
+                return BadRequest(new { message });
+            }
+
+            var c = result.Data;
+
+            return Ok(new CampaignDto
+            {
+                Id = c.Id,
+                OwnerId = c.OwnerId,
+                CategoryId = c.CategoryId,
+                Title = c.Title,
+                Summary = c.Summary,
+                Story = c.Story,
+                Goal = c.Goal,
+                RaisedAmount = c.RaisedAmount,
+                BackersCount = c.BackersCount,
+                DurationDays = c.DurationDays,
+                CoverImageUrl = c.CoverImageUrl ?? string.Empty,
+                Status = c.Status.ToString()
+            });
         }
 
         [HttpGet("{id:int}")]

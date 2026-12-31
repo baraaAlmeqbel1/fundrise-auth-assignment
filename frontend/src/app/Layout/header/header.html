@@ -1,5 +1,9 @@
 
-<nav class="navbar navbar-expand-lg navbar-hw" id="mainNav">
+<nav
+  class="navbar navbar-expand-lg navbar-hw"
+  id="mainNav"
+  [class.dark-mode]="isDarkMode"
+>
   <div class="container">
 
     <!-- Logo -->
@@ -92,12 +96,32 @@
 
       </ul>
 
-      <!-- Authentication Buttons -->
+      <!-- Authentication and Theme Buttons -->
       <div
-        class="d-flex flex-column flex-lg-row
+        class="header-actions d-flex flex-column flex-lg-row
                align-items-stretch align-items-lg-center
                gap-2 mt-3 mt-lg-0"
       >
+
+        <!-- Dark Mode Toggle -->
+        <button
+          type="button"
+          class="theme-toggle"
+          (click)="toggleDarkMode()"
+          [attr.aria-pressed]="isDarkMode"
+          [attr.aria-label]="isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'"
+          [title]="isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'"
+        >
+          <i
+            class="bi"
+            [class.bi-moon-stars-fill]="!isDarkMode"
+            [class.bi-sun-fill]="isDarkMode"
+          ></i>
+
+          <span class="d-lg-none">
+            {{ isDarkMode ? 'Light Mode' : 'Dark Mode' }}
+          </span>
+        </button>
 
         <!-- Login -->
         <a

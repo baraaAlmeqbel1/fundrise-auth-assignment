@@ -11,7 +11,20 @@ namespace FundRise.Core.Services
             int categoryId, decimal goal, int durationDays, string coverImageUrl);
 
 
-        
+
+        Task<(bool Success, string? Error, Campaign? Data)> UpdateAsync(
+            int campaignId,
+            int ownerId,
+            string title,
+            string summary,
+            string story,
+            int categoryId,
+            decimal goal,
+            int durationDays,  
+            string? coverImageUrl);
         Task<CampaignDetailsDto?> GetCampaignDetailsAsync(int campaignId);
+
+
+
     }
 }

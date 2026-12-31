@@ -1,0 +1,56 @@
+:host {
+  display: contents;
+}
+
+.app-sidebar {
+  min-height: 100vh;
+}
+
+.sidebar-brand {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+}
+
+.brand-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.brand-icon {
+  color: #fff;
+  font-size: 22px;
+}
+
+.brand-text {
+  font-size: 17px;
+}
+
+.sidebar-menu .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 8px;
+  border-radius: 6px;
+}
+
+.sidebar-menu .nav-link p {
+  margin: 0;
+}
+
+.sidebar-menu .nav-link.active {
+  background-color: #fff;
+  color: #fff;
+}
+
+.sidebar-menu .nav-header {
+  padding: 16px 16px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  opacity: 0.65;
+}
