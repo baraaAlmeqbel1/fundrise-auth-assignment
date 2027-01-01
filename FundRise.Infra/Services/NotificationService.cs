@@ -2,10 +2,7 @@
 using FundRise.Core.DTOs;
 using FundRise.Core.Entities;
 using FundRise.Core.Services;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using FundRise.Core.DTOs;
+
 using FundRise.Core.Exceptions;
 using FundRise.Infra.Data;
 using Microsoft.EntityFrameworkCore;

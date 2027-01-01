@@ -1,0 +1,78 @@
+
+<aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
+  <div class="sidebar-brand">
+    <a routerLink="/owner/dashboard" class="brand-link">
+      <span class="brand-icon">
+        <i class="bi bi-graph-up-arrow"></i>
+      </span>
+      <span class="brand-text fw-light">FundRise Owner</span>
+    </a>
+  </div>
+
+  <div class="sidebar-wrapper">
+    <nav class="mt-2" aria-label="Owner navigation">
+      <ul class="nav sidebar-menu flex-column">
+
+        <li class="nav-header">WORKSPACE</li>
+
+<li class="nav-item">
+  <a routerLink="/owner/dashboard" class="nav-link"
+     (click)="goToSection('dashboard')">
+    <i class="nav-icon bi bi-speedometer2"></i>
+    <p>Dashboard</p>
+  </a>
+</li>
+
+<li class="nav-item">
+  <a routerLink="/owner/dashboard" class="nav-link"
+     (click)="goToSection('my-campaigns')">
+    <i class="nav-icon bi bi-megaphone"></i>
+    <p>My Campaigns</p>
+  </a>
+</li>
+
+<li class="nav-item">
+  <a routerLink="/owner/dashboard" class="nav-link"
+     (click)="goToSection('create-campaign')">
+    <i class="nav-icon bi bi-plus-circle"></i>
+    <p>Create Campaign</p>
+  </a>
+</li>
+
+<li class="nav-item">
+  <a routerLink="/owner/dashboard" class="nav-link"
+     (click)="goToSection('reward-tiers')">
+    <i class="nav-icon bi bi-gift"></i>
+    <p>Reward Tiers</p>
+  </a>
+</li>
+
+<li class="nav-item">
+  <a routerLink="/owner/dashboard" class="nav-link"
+     (click)="goToSection('campaign-updates')">
+    <i class="nav-icon bi bi-megaphone-fill"></i>
+    <p>Campaign Updates</p>
+  </a>
+</li>
+
+
+        <li class="nav-header">EXPLORE</li>
+
+        <li class="nav-item">
+          <a routerLink="/compaigns" class="nav-link">
+            <i class="nav-icon bi bi-globe"></i>
+            <p>Browse Campaigns</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a routerLink="/" class="nav-link">
+            <i class="nav-icon bi bi-house"></i>
+            <p>Public Website</p>
+          </a>
+        </li>
+
+      </ul>
+    </nav>
+  </div>
+</aside>

@@ -1,18 +1,436 @@
 
-.cause-card,
-.contact-card,
-.section-pad {
-  h1, h2, h3, h4, h5,
-  .section-title,
-  .cause-title {
-    color: #111827 !important;
-  }
+/* ==========================================
+   FundRise - Global Website Theme
+   ========================================== */
 
-  p,
-  small,
-  .text-muted,
-  .cause-desc {
-    color: #374151 !important;
+:root {
+  color-scheme: light;
+
+  --fr-bg: #fff8f6;
+  --fr-surface: #ffffff;
+  --fr-surface-alt: #fff0f0;
+  --fr-text: #29212b;
+  --fr-muted: #665761;
+  --fr-primary: #941b48;
+  --fr-primary-hover: #751538;
+  --fr-border: #efdde2;
+  --fr-shadow: 0 4px 18px rgba(92, 24, 49, 0.08);
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  background-color: var(--fr-bg);
+  color: var(--fr-text);
+}
+
+body {
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* ==========================================
+   DARK MODE - Entire Website
+   ========================================== */
+
+html.dark-mode,
+body.dark-mode {
+  color-scheme: dark;
+
+  --fr-bg: #17191f;
+  --fr-surface: #21242c;
+  --fr-surface-alt: #292d36;
+  --fr-text: #ffffff;
+  --fr-muted: #d1d5db;
+  --fr-primary: #941b48;
+  --fr-primary-hover: #751538;
+  --fr-border: #3b404b;
+  --fr-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+
+  background: #17191f !important;
+  background-color: #17191f !important;
+  color: #ffffff !important;
+}
+
+/* Main application containers */
+body.dark-mode app-root,
+body.dark-mode router-outlet,
+body.dark-mode main,
+body.dark-mode .app,
+body.dark-mode .public-layout,
+body.dark-mode .page-wrapper,
+body.dark-mode .content-wrapper,
+body.dark-mode .main-content,
+body.dark-mode .page-content,
+body.dark-mode .container,
+body.dark-mode .container-fluid {
+  color: #ffffff;
+}
+
+/* Sections and common page backgrounds */
+body.dark-mode section,
+body.dark-mode .section,
+body.dark-mode .section-pad,
+body.dark-mode .page-section,
+body.dark-mode .hero,
+body.dark-mode .hero-section,
+body.dark-mode .page-header,
+body.dark-mode .content-section {
+  color: #ffffff;
+}
+
+/* Cards, panels, and content boxes */
+body.dark-mode .card,
+body.dark-mode .campaign-card,
+body.dark-mode .campaign-item,
+body.dark-mode .campaign-box,
+body.dark-mode .stat-card,
+body.dark-mode .feature-card,
+body.dark-mode .testimonial-card,
+body.dark-mode .cause-card,
+body.dark-mode .contact-card,
+body.dark-mode .info-card,
+body.dark-mode .content-card,
+body.dark-mode .modal-content,
+body.dark-mode .dropdown-menu,
+body.dark-mode .list-group-item,
+body.dark-mode .accordion-item {
+  color: #ffffff;
+  background-color: #21242c;
+  border-color: #3b404b;
+  box-shadow: var(--fr-shadow);
+}
+
+/* Nested card headers and footers */
+body.dark-mode .card-header,
+body.dark-mode .card-footer,
+body.dark-mode .accordion-button {
+  color: #ffffff;
+  background-color: #292d36;
+  border-color: #3b404b;
+}
+
+/* All common headings */
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode h4,
+body.dark-mode h5,
+body.dark-mode h6,
+body.dark-mode .section-title,
+body.dark-mode .page-title,
+body.dark-mode .card-title,
+body.dark-mode .cause-title,
+body.dark-mode .modal-title {
+  color: #ffffff !important;
+}
+
+/* Paragraphs and regular text */
+body.dark-mode p,
+body.dark-mode li,
+body.dark-mode label,
+body.dark-mode .lead,
+body.dark-mode .cause-desc,
+body.dark-mode .form-label,
+body.dark-mode .card-text,
+body.dark-mode address,
+body.dark-mode blockquote {
+  color: #f3f4f6;
+}
+
+/* Muted text */
+body.dark-mode .text-muted,
+body.dark-mode .text-secondary,
+body.dark-mode .text-body-secondary,
+body.dark-mode small,
+body.dark-mode .small {
+  color: #d1d5db !important;
+}
+
+/* Links */
+body.dark-mode a:not(.btn):not(.nav-link):not(.hw-logo):not(.dropdown-item) {
+  color: #f3f4f6;
+}
+
+body.dark-mode a:not(.btn):not(.nav-link):not(.hw-logo):hover {
+  color: #ffffff;
+}
+
+/* Forms */
+body.dark-mode input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+body.dark-mode textarea,
+body.dark-mode select,
+body.dark-mode .form-control,
+body.dark-mode .form-select {
+  color: #ffffff;
+  background-color: #21242c;
+  border-color: #454b57;
+}
+
+body.dark-mode input::placeholder,
+body.dark-mode textarea::placeholder,
+body.dark-mode .form-control::placeholder {
+  color: #bfc5cf;
+  opacity: 1;
+}
+
+body.dark-mode input:focus,
+body.dark-mode textarea:focus,
+body.dark-mode select:focus,
+body.dark-mode .form-control:focus,
+body.dark-mode .form-select:focus {
+  color: #ffffff;
+  background-color: #21242c;
+  border-color: #941b48;
+  box-shadow: 0 0 0 0.2rem rgba(148, 27, 72, 0.22);
+}
+
+/* Tables */
+body.dark-mode .table {
+  --bs-table-color: #ffffff;
+  --bs-table-bg: #21242c;
+  --bs-table-border-color: #3b404b;
+  --bs-table-striped-color: #ffffff;
+  --bs-table-striped-bg: #292d36;
+  --bs-table-hover-color: #ffffff;
+  --bs-table-hover-bg: #303540;
+}
+
+/* Dropdowns and list groups */
+body.dark-mode .dropdown-item {
+  color: #ffffff;
+}
+
+body.dark-mode .dropdown-item:hover,
+body.dark-mode .dropdown-item:focus {
+  color: #ffffff;
+  background-color: #303540;
+}
+
+body.dark-mode .list-group-item {
+  color: #ffffff;
+  background-color: #21242c;
+  border-color: #3b404b;
+}
+
+/* Accordion */
+body.dark-mode .accordion-button:not(.collapsed) {
+  color: #ffffff;
+  background-color: #292d36;
+  box-shadow: none;
+}
+
+body.dark-mode .accordion-button::after {
+  filter: invert(1);
+}
+
+/* Borders and separators */
+body.dark-mode hr,
+body.dark-mode .border,
+body.dark-mode .border-bottom,
+body.dark-mode .border-top,
+body.dark-mode .border-start,
+body.dark-mode .border-end {
+  border-color: #3b404b !important;
+}
+
+/* Bootstrap buttons that used green */
+body.dark-mode .btn-success,
+body.dark-mode .btn-outline-success {
+  color: #ffffff !important;
+  background-color: #941b48 !important;
+  border-color: #941b48 !important;
+}
+
+body.dark-mode .btn-success:hover,
+body.dark-mode .btn-outline-success:hover {
+  color: #ffffff !important;
+  background-color: #751538 !important;
+  border-color: #751538 !important;
+}
+
+/* Primary buttons */
+body.dark-mode .btn-primary,
+body.dark-mode .btn-hw-primary {
+  color: #ffffff !important;
+}
+
+/* Progress bars */
+body.dark-mode .progress {
+  background-color: #303540;
+}
+
+/* Badges */
+body.dark-mode .badge.bg-light,
+body.dark-mode .badge.text-dark {
+  color: #ffffff !important;
+  background-color: #3b404b !important;
+}
+
+/* Background utility classes */
+body.dark-mode .bg-white,
+body.dark-mode .bg-light {
+  color: #ffffff !important;
+  background-color: #21242c !important;
+}
+
+body.dark-mode .text-dark,
+body.dark-mode .text-black,
+body.dark-mode .text-black-50 {
+  color: #f3f4f6 !important;
+}
+
+/* Footer */
+body.dark-mode footer,
+body.dark-mode .footer,
+body.dark-mode .site-footer {
+  color: #f3f4f6;
+  background-color: #17191f;
+  border-color: #3b404b;
+}
+
+/* Avoid washed-out content */
+body.dark-mode .opacity-50 {
+  opacity: 1 !important;
+  color: #d1d5db !important;
+}
+
+/* Smooth theme transitions */
+html,
+body,
+body * {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  body * {
+    transition: none !important;
   }
 }
 
+
+/* =========================================
+   FUND RISE - GLOBAL COLOR FIX
+========================================= */
+
+:root {
+  --clr-primary: #941b48;
+  --clr-primary-dark: #751637;
+  --clr-accent: #a52a55;
+  --clr-bg: #faf8fa;
+  --fundrise-burgundy: #941b48;
+  --fundrise-burgundy-dark: #751637;
+  --fundrise-text: #302530;
+}
+
+/* Main page background */
+html,
+body {
+  background-color: #faf8fa !important;
+  color: #302530;
+  min-height: 100%;
+}
+
+/* Angular application backgrounds */
+app-root,
+app-home,
+main {
+  background-color: #faf8fa;
+}
+
+/* Remove green link and hover colors */
+a,
+a:hover,
+a:focus,
+a:active {
+  text-decoration-color: #941b48;
+}
+
+/* Primary buttons */
+.btn-hw-primary,
+.featured-cta,
+.btn-cta {
+  background-color: #941b48 !important;
+  border-color: #941b48 !important;
+  color: #ffffff !important;
+}
+
+.btn-hw-primary:hover,
+.featured-cta:hover,
+.btn-cta:hover {
+  background-color: #751637 !important;
+  border-color: #751637 !important;
+  color: #ffffff !important;
+}
+
+/* Secondary buttons */
+.btn-hw-outline {
+  border-color: #941b48;
+  color: #941b48;
+}
+
+.btn-hw-outline:hover,
+.btn-hw-outline:focus {
+  background-color: #941b48 !important;
+  border-color: #941b48 !important;
+  color: #ffffff !important;
+}
+
+/* Hero accent */
+.accent-underline {
+  color: #941b48;
+}
+
+.accent-underline svg path {
+  stroke: #941b48 !important;
+}
+
+/* Section labels and icons */
+.eyebrow,
+.featured-eyebrow {
+  color: #941b48;
+}
+
+.why-ic,
+.community-icon,
+.featured-mini-icon {
+  color: #941b48;
+}
+
+/* Links and decorative accents */
+.cause-donate,
+.community-link,
+.footer-link {
+  color: #941b48;
+}
+
+.cause-donate:hover,
+.community-link:hover,
+.footer-link:hover {
+  color: #751637;
+}
+
+/* Bootstrap green utility classes */
+.text-success {
+  color: #941b48 !important;
+}
+
+.bg-success {
+  background-color: #941b48 !important;
+}
+
+.btn-success {
+  background-color: #941b48 !important;
+  border-color: #941b48 !important;
+  color: #ffffff !important;
+}
+
+.btn-success:hover {
+  background-color: #751637 !important;
+  border-color: #751637 !important;
+}

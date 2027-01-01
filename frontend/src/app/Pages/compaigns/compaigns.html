@@ -1,13 +1,20 @@
 <section class="section-pad bg-white" id="campaigns">
   <div class="container">
 
-    <div class="text-center mx-auto mb-5" style="max-width: 640px;" data-aos="fade-up">
+    <!-- Header -->
+    <div
+      class="text-center mx-auto mb-2"
+      style="max-width: 640px;"
+    >
+
       <span class="eyebrow">
         <i class="bi bi-lightbulb-fill"></i>
         Discover Ideas
       </span>
 
-      <h2 class="section-title mt-3" style="font-size: clamp(1.8rem, 3.2vw, 2.5rem);">
+      <h2
+        class="section-title mt-3"
+        style="font-size: clamp(1.8rem, 3.2vw, 2.5rem);">
         Campaigns Worth Supporting
       </h2>
 
@@ -17,34 +24,65 @@
       </p>
     </div>
 
-    <!-- Search, Filters & Sort (FR-11) -->
+    <!-- Search, Filters & Sort -->
     <div class="card border-0 shadow-sm rounded-3 p-3 p-md-4 mb-4">
       <div class="row g-3 align-items-end">
+
+        <!-- Search -->
         <div class="col-md-4">
-          <label class="form-label small fw-semibold mb-1" for="campaignSearch">
+          <label
+            class="form-label small fw-semibold mb-1"
+            for="campaignSearch">
             Search by title
           </label>
-          <input id="campaignSearch" type="text" class="form-control" placeholder="Search campaigns..."
-            [(ngModel)]="search" (keyup.enter)="onFilterChange()" />
+
+          <input
+            id="campaignSearch"
+            type="text"
+            class="form-control"
+            placeholder="Search campaigns..."
+            [(ngModel)]="search"
+            (keyup.enter)="onFilterChange()" />
         </div>
 
+        <!-- Category -->
         <div class="col-md-2">
-          <label class="form-label small fw-semibold mb-1" for="campaignCategory">
+          <label
+            class="form-label small fw-semibold mb-1"
+            for="campaignCategory">
             Category
           </label>
-          <select id="campaignCategory" class="form-select" [(ngModel)]="categoryId" (change)="onFilterChange()">
+
+          <select
+            id="campaignCategory"
+            class="form-select"
+            [(ngModel)]="categoryId"
+            (change)="onFilterChange()">
+
             <option [ngValue]="null">All Categories</option>
+
             @for (cat of categories; track cat.id) {
-            <option [ngValue]="cat.id">{{ cat.name }}</option>
+              <option [ngValue]="cat.id">
+                {{ cat.name }}
+              </option>
             }
           </select>
         </div>
 
+        <!-- Status -->
         <div class="col-md-2">
-          <label class="form-label small fw-semibold mb-1" for="campaignStatus">
+          <label
+            class="form-label small fw-semibold mb-1"
+            for="campaignStatus">
             Status
           </label>
-          <select id="campaignStatus" class="form-select" [(ngModel)]="status" (change)="onFilterChange()">
+
+          <select
+            id="campaignStatus"
+            class="form-select"
+            [(ngModel)]="status"
+            (change)="onFilterChange()">
+
             <option value="">All Statuses</option>
             <option value="Live">Live</option>
             <option value="Successful">Successful</option>
@@ -52,154 +90,288 @@
           </select>
         </div>
 
+        <!-- Sort -->
         <div class="col-md-2">
-          <label class="form-label small fw-semibold mb-1" for="campaignSort">
+          <label
+            class="form-label small fw-semibold mb-1"
+            for="campaignSort">
             Sort by
           </label>
-          <select id="campaignSort" class="form-select" [(ngModel)]="sortBy" (change)="onFilterChange()">
+
+          <select
+            id="campaignSort"
+            class="form-select"
+            [(ngModel)]="sortBy"
+            (change)="onFilterChange()">
+
             <option value="newest">Newest</option>
             <option value="mostFunded">Most Funded</option>
             <option value="endingSoon">Ending Soon</option>
           </select>
         </div>
 
+        <!-- Ending Soon & Actions -->
         <div class="col-md-2 d-flex flex-column gap-2">
+
           <div class="form-check">
-            <input id="endingSoonCheck" type="checkbox" class="form-check-input" [(ngModel)]="endingSoon"
+            <input
+              id="endingSoonCheck"
+              type="checkbox"
+              class="form-check-input"
+              [(ngModel)]="endingSoon"
               (change)="onFilterChange()" />
-            <label class="form-check-label small" for="endingSoonCheck">
+
+            <label
+              class="form-check-label small"
+              for="endingSoonCheck">
               Ending soon
             </label>
           </div>
+
           <div class="d-flex gap-2">
-            <button type="button" class="btn btn-primary btn-sm flex-grow-1" (click)="onFilterChange()">
+            <button
+              type="button"
+              class="btn btn-primary btn-sm flex-grow-1"
+              (click)="onFilterChange()">
               Apply
             </button>
-            <button type="button" class="btn btn-outline-secondary btn-sm" (click)="resetFilters()">
+
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              (click)="resetFilters()">
               Reset
             </button>
           </div>
         </div>
+
       </div>
     </div>
 
     <!-- Error State -->
     @if (errorMessage) {
-    <div class="alert alert-danger d-flex justify-content-between align-items-center" role="alert">
-      <span>{{ errorMessage }}</span>
-      <button type="button" class="btn btn-sm btn-outline-danger" (click)="loadCampaigns()">
-        Retry
-      </button>
-    </div>
+      <div
+        class="alert alert-danger d-flex justify-content-between align-items-center"
+        role="alert">
+
+        <span>{{ errorMessage }}</span>
+
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-danger"
+          (click)="loadCampaigns()">
+          Retry
+        </button>
+      </div>
     }
 
     <!-- Loading State -->
     @if (loading) {
-    <div class="row g-4">
-      @for (item of [1, 2, 3, 4, 5, 6]; track item) {
-      <div class="col-md-6 col-lg-4">
-        <div class="card border-0 shadow-sm h-100 p-3">
-          <div class="placeholder-glow">
-            <div class="placeholder col-12 rounded mb-3" style="height: 210px;"></div>
-            <div class="placeholder col-7 mb-2"></div>
-            <div class="placeholder col-10 mb-2"></div>
-            <div class="placeholder col-5"></div>
-          </div>
-        </div>
-      </div>
-      }
-    </div>
-    } @else {
-    <!-- Campaigns Grid -->
-    <div class="row g-4">
-      @for (campaign of campaigns; track campaign.id) {
-      <div class="col-md-6 col-lg-4">
-        <div class="cause-card h-100">
+      <div class="row g-4">
 
-          <div class="cause-img">
-            <img [src]="campaign.coverImageUrl || fallbackImage" 
-            (error)="onImgError($event)" 
-            [alt]="campaign.title"
-              loading="lazy" />
+        @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+          <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm h-100 p-3">
+              <div class="placeholder-glow">
+                <div
+                  class="placeholder col-12 rounded mb-3"
+                  style="height: 210px;">
+                </div>
 
-            <span class="cause-tag">
-              {{ campaign.categoryName }}
-            </span>
-          </div>
-
-          <div class="cause-body">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <span class="badge bg-light text-dark border">
-                {{ campaign.status }}
-              </span>
-              <small class="text-muted">
-                {{ getDaysLeft(campaign) }} days left
-              </small>
+                <div class="placeholder col-7 mb-2"></div>
+                <div class="placeholder col-10 mb-2"></div>
+                <div class="placeholder col-5"></div>
+              </div>
             </div>
+          </div>
+        }
 
-            <h5 class="font-display fw-bold">
-              {{ campaign.title }}
-            </h5>
+      </div>
+    } @else {
 
-            <p class="text-muted small mb-0">
-              {{ campaign.summary }}
+      <!-- Campaigns Grid -->
+      <div class="row g-4">
+
+        @for (campaign of campaigns; track campaign.id) {
+          <div class="col-md-6 col-lg-4">
+
+            <div class="cause-card h-100">
+
+              <!-- Campaign Image -->
+              <div class="cause-img">
+
+                @if (
+                  campaign.coverImageUrl &&
+                  !imageFailedIds.has(campaign.id)
+                ) {
+                  <img
+                    [src]="campaign.coverImageUrl"
+                    (error)="onImgError(campaign.id)"
+                    [alt]="campaign.title"
+                    loading="lazy" />
+                } @else {
+
+                  <!-- Fallback Design -->
+                  <div class="cause-image-placeholder">
+
+                    <div
+                      class="placeholder-decoration placeholder-decoration-one">
+                    </div>
+
+                    <div
+                      class="placeholder-decoration placeholder-decoration-two">
+                    </div>
+
+                    <div class="placeholder-content">
+
+                      <span class="placeholder-icon">
+                        <i class="bi bi-lightbulb"></i>
+                      </span>
+
+                      <span class="placeholder-category">
+                        {{ campaign.categoryName || 'FundRise Campaign' }}
+                      </span>
+
+                      <h3>{{ campaign.title }}</h3>
+
+                      <span class="placeholder-caption">
+                        Every idea deserves a chance.
+                      </span>
+                    </div>
+
+                    <span class="placeholder-brand">
+                      <i class="bi bi-stars"></i>
+                      FundRise
+                    </span>
+                  </div>
+                }
+
+                <!-- Category Tag -->
+                <span class="cause-tag">
+                  {{ campaign.categoryName || 'Campaign' }}
+                </span>
+
+              </div>
+
+              <!-- Campaign Details -->
+              <div class="cause-body">
+
+                <div
+                  class="d-flex justify-content-between align-items-center mb-1">
+
+                  <span class="badge bg-light text-dark border">
+                    {{ campaign.status }}
+                  </span>
+
+                  <small class="text-muted">
+                    {{ getDaysLeft(campaign) }} days left
+                  </small>
+                </div>
+
+                <h5 class="font-display fw-bold">
+                  {{ campaign.title }}
+                </h5>
+
+                <p class="text-muted small mb-0">
+                  {{ campaign.summary }}
+                </p>
+
+                <!-- Funding Progress -->
+                <div
+                  class="cause-progress-track"
+                  role="progressbar"
+                  [attr.aria-valuenow]="getProgress(campaign)"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  [attr.aria-label]="'Funding progress for ' + campaign.title">
+
+                  <div
+                    class="cause-progress-fill"
+                    [style.width.%]="getProgress(campaign)">
+                  </div>
+                </div>
+
+                <!-- Funding Amounts -->
+                <div class="cause-meta">
+
+                  <span class="raised">
+                    {{ campaign.raisedAmount | number }} JOD raised
+
+                    <small class="text-muted">
+                      ({{ getProgress(campaign) }}%)
+                    </small>
+                  </span>
+
+                  <span class="goal">
+                    of {{ campaign.goal | number }} JOD
+                  </span>
+                </div>
+
+                <!-- Backers -->
+                <div class="small text-muted mb-2">
+                  {{ campaign.backersCount | number }} backers
+                </div>
+
+                <!-- Details Link -->
+                <a
+                  class="cause-donate"
+                  [routerLink]="['/compaigns', campaign.id]">
+                  View Campaign
+                </a>
+
+              </div>
+            </div>
+          </div>
+
+        } @empty {
+
+          <div class="col-12 text-center py-5">
+            <p class="text-muted mb-3">
+              No campaigns match your current filters.
             </p>
 
-            <div class="cause-progress-track" role="progressbar" [attr.aria-valuenow]="getProgress(campaign)"
-              aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Funding progress for ' + campaign.title">
-              <div class="cause-progress-fill" [style.width.%]="getProgress(campaign)"></div>
-            </div>
-
-            <div class="cause-meta">
-              <span class="raised">
-                {{ campaign.raisedAmount | number }} JOD raised
-                <small class="text-muted">({{ getProgress(campaign) }}%)</small>
-              </span>
-
-              <span class="goal">
-                of {{ campaign.goal | number }} JOD
-              </span>
-            </div>
-
-            <div class="small text-muted mb-2">
-              {{ campaign.backersCount | number }} backers
-            </div>
-
-            <a class="cause-donate" [routerLink]="['/compaigns', campaign.id]">
-              View Campaign
-            </a>
+            <button
+              type="button"
+              class="btn btn-outline-primary btn-sm"
+              (click)="resetFilters()">
+              Clear Filters
+            </button>
           </div>
 
-        </div>
+        }
+
       </div>
-      } @empty {
-      <div class="col-12 text-center py-5">
-        <p class="text-muted mb-3">No campaigns match your current filters.</p>
-        <button type="button" class="btn btn-outline-primary btn-sm" (click)="resetFilters()">
-          Clear Filters
-        </button>
-      </div>
+
+      <!-- Server-side Pagination -->
+      @if (totalCount > pageSize) {
+        <nav
+          class="d-flex justify-content-center align-items-center gap-2 mt-5"
+          aria-label="Campaigns pagination">
+
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+            [disabled]="page <= 1"
+            (click)="goToPage(page - 1)">
+            Previous
+          </button>
+
+          <span class="small text-muted px-2">
+            Page {{ page }} of {{ totalPages }}
+            ({{ totalCount }} total)
+          </span>
+
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+            [disabled]="page >= totalPages"
+            (click)="goToPage(page + 1)">
+            Next
+          </button>
+
+        </nav>
       }
-    </div>
 
-    <!-- Server-side Pagination -->
-    @if (totalCount > pageSize) {
-    <nav class="d-flex justify-content-center align-items-center gap-2 mt-5" aria-label="Campaigns pagination">
-      <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="page <= 1"
-        (click)="goToPage(page - 1)">
-        Previous
-      </button>
-
-      <span class="small text-muted px-2">
-        Page {{ page }} of {{ totalPages }} ({{ totalCount }} total)
-      </span>
-
-      <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="page >= totalPages"
-        (click)="goToPage(page + 1)">
-        Next
-      </button>
-    </nav>
-    }
     }
 
   </div>

@@ -1,0 +1,292 @@
+/* =====================================
+   ABOUT FUND RISE
+===================================== */
+
+.about-section {
+  padding: 85px 0;
+  background: #faf8fa;
+}
+
+.about-section .about-card {
+  padding: clamp(25px, 4vw, 55px);
+  overflow: hidden;
+  border: 1px solid #eee5ec;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 15px 45px rgba(75, 41, 72, 0.06);
+}
+
+/* Image collage */
+.about-section .about-collage {
+  position: relative;
+  min-height: 420px;
+  margin-right: 12px;
+}
+
+.about-section .img-a {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 82%;
+  height: 345px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #eee5ec;
+  box-shadow: 0 12px 30px rgba(55, 35, 52, 0.12);
+}
+
+.about-section .img-b {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 47%;
+  height: 205px;
+  overflow: hidden;
+  border: 7px solid #fff;
+  border-radius: 20px;
+  background: #eee5ec;
+  box-shadow: 0 12px 30px rgba(55, 35, 52, 0.12);
+}
+
+.about-section .img-a img,
+.about-section .img-b img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s ease;
+}
+
+.about-section .img-a:hover img,
+.about-section .img-b:hover img {
+  transform: scale(1.045);
+}
+
+/* Floating image badge */
+.about-section .about-image-badge {
+  position: absolute;
+  z-index: 2;
+  bottom: 28px;
+  left: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 17px;
+  border: 1px solid #eee5ec;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 8px 25px rgba(55, 35, 52, 0.1);
+}
+
+.about-section .about-badge-icon {
+  display: flex;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #f6eaf0;
+  color: #87304f;
+}
+
+.about-section .about-badge-icon i {
+  color: #87304f !important;
+}
+
+.about-section .about-image-badge strong,
+.about-section .about-image-badge span {
+  display: block;
+}
+
+.about-section .about-image-badge strong {
+  color: #302431;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.about-section .about-image-badge div > span {
+  margin-top: 3px;
+  color: #77707a;
+  font-size: 11px;
+}
+
+/* Heading */
+.about-section .about-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #87304f !important;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.about-section .about-eyebrow i {
+  color: #87304f !important;
+}
+
+.about-section .about-title {
+  max-width: 540px;
+  color: #302431 !important;
+  font-size: clamp(1.8rem, 3vw, 2.65rem);
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  line-height: 1.28;
+}
+
+.about-section .about-description {
+  color: #77707a !important;
+  font-size: 14px;
+  line-height: 1.95;
+}
+
+/* Feature list */
+.about-section .about-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.about-section .about-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.about-section .about-list .ic {
+  display: flex;
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #f0e1e9;
+  border-radius: 13px;
+  background: #fbf4f8;
+  color: #87304f;
+  font-size: 19px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.about-section .about-list .ic i {
+  color: #87304f !important;
+}
+
+.about-section .about-list li:hover .ic {
+  background: #87304f;
+  color: #fff;
+}
+
+.about-section .about-list li:hover .ic i {
+  color: #fff !important;
+}
+
+.about-section .about-list strong {
+  display: block;
+  margin: 2px 0 5px;
+  color: #302431;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.about-section .about-list .text-muted {
+  color: #77707a !important;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* CTA */
+.about-section .about-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 25px;
+  padding: 13px 21px;
+  border: 1px solid #87304f;
+  border-radius: 9px;
+  background: #87304f;
+  color: #fff !important;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.about-section .about-cta:hover {
+  transform: translateY(-2px);
+  border-color: #67213c;
+  background: #67213c;
+}
+
+.about-section .about-cta i {
+  color: #fff !important;
+  transition: transform 0.2s ease;
+}
+
+.about-section .about-cta:hover i {
+  transform: translateX(3px);
+}
+
+/* Responsive */
+@media (max-width: 991.98px) {
+  .about-section .about-collage {
+    max-width: 570px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .about-section {
+    padding: 45px 0;
+  }
+
+  .about-section .about-card {
+    padding: 24px 18px;
+    border-radius: 17px;
+  }
+
+  .about-section .about-collage {
+    min-height: 330px;
+    margin: 0;
+  }
+
+  .about-section .img-a {
+    width: 88%;
+    height: 265px;
+  }
+
+  .about-section .img-b {
+    width: 46%;
+    height: 145px;
+    border-width: 5px;
+  }
+
+  .about-section .about-image-badge {
+    bottom: 15px;
+    left: 5px;
+    gap: 9px;
+    padding: 9px 11px;
+  }
+
+  .about-section .about-badge-icon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .about-section .about-image-badge strong {
+    font-size: 11px;
+  }
+
+  .about-section .about-image-badge div > span {
+    font-size: 10px;
+  }
+
+  .about-section .about-title {
+    font-size: 1.8rem;
+  }
+}

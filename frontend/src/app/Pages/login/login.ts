@@ -70,7 +70,7 @@ export class Login {
           if (response.user.role === 'Admin') {
             this.router.navigate(['/admin/dashboard']);
           } else if (response.user.role === 'CampaignOwner') {
-            this.router.navigate(['/owner-dashboard']);
+            this.router.navigate(['/owner/dashboard']);
           } else if (response.user.role === 'Backer') {
             this.router.navigate(['/backer/dashboard']);
           } else {

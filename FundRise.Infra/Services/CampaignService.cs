@@ -25,7 +25,7 @@ namespace FundRise.Infra.Services
             int categoryId,
             decimal goal,
             int durationDays,
-            string coverImageUrl)
+            string? coverImageUrl)
         {
             if (durationDays < 7 || durationDays > 60)
             {
@@ -56,7 +56,9 @@ namespace FundRise.Infra.Services
                 RaisedAmount = 0m,
                 BackersCount = 0,
                 DurationDays = durationDays,
-                CoverImageUrl = coverImageUrl?.Trim(),
+                CoverImageUrl = string.IsNullOrWhiteSpace(coverImageUrl)
+            ? null
+            : coverImageUrl.Trim(),
                 Status = CampaignStatus.Draft
             };
 
@@ -148,7 +150,78 @@ namespace FundRise.Infra.Services
                 Items = items
             };
         }
-public async Task<CampaignDetailsDto?> GetCampaignDetailsAsync(int campaignId)
+
+        public async Task<(bool Success, string? Error, Campaign? Data)> UpdateAsync(
+            int campaignId,
+            int ownerId,
+            string title,
+            string summary,
+            string story,
+            int categoryId,
+            decimal goal,
+            int durationDays,
+            string? coverImageUrl)
+        {
+            var campaign = await _context.Campaigns
+                .FirstOrDefaultAsync(c => c.Id == campaignId);
+
+            if (campaign is null)
+                return (false, "Campaign not found.", null);
+
+            if (campaign.OwnerId != ownerId)
+                return (false, "You can only edit your own campaigns.", null);
+
+            if (campaign.Status != CampaignStatus.Draft &&
+                campaign.Status != CampaignStatus.Rejected)
+            {
+                return (
+                    false,
+                    $"Only Draft or Rejected campaigns can be edited. Current status: {campaign.Status}.",
+                    null);
+            }
+
+            if (string.IsNullOrWhiteSpace(title) ||
+                string.IsNullOrWhiteSpace(summary) ||
+                string.IsNullOrWhiteSpace(story))
+            {
+                return (false, "Title, summary, and story are required.", null);
+            }
+
+            if (title.Trim().Length > 150)
+                return (false, "Title cannot exceed 150 characters.", null);
+
+            if (summary.Trim().Length > 300)
+                return (false, "Summary cannot exceed 300 characters.", null);
+
+            if (goal <= 0)
+                return (false, "Funding goal must be greater than zero.", null);
+
+            if (durationDays < 7 || durationDays > 60)
+                return (false, "Duration must be between 7 and 60 days.", null);
+
+            var categoryExists = await _context.Categories
+                .AnyAsync(c => c.Id == categoryId);
+
+            if (!categoryExists)
+                return (false, "Selected category does not exist.", null);
+
+            campaign.Title = title.Trim();
+            campaign.Summary = summary.Trim();
+            campaign.Story = story.Trim();
+            campaign.CategoryId = categoryId;
+            campaign.Goal = goal;
+            campaign.DurationDays = durationDays;
+
+            // Keep the current image unless a new URL or uploaded image is provided.
+            if (!string.IsNullOrWhiteSpace(coverImageUrl))
+                campaign.CoverImageUrl = coverImageUrl.Trim();
+
+            // Do not reset RaisedAmount, BackersCount, or existing reward tiers.
+            await _context.SaveChangesAsync();
+
+            return (true, null, campaign);
+        }
+        public async Task<CampaignDetailsDto?> GetCampaignDetailsAsync(int campaignId)
         {
             var campaign = await _context.Campaigns
                 .AsNoTracking()

@@ -1,0 +1,23 @@
+.app-header {
+  min-height: 64px;
+  border-bottom: 1px solid #e5e7eb;
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+
+.owner-avatar {
+  width: 34px;
+  height: 34px;
+  background: #e8f5ee;
+  color: #198754;
+  font-weight: 700;
+}
+
+.dropdown-menu {
+  min-width: 210px;
+}
+
+.nav-link {
+  cursor: pointer;
+}

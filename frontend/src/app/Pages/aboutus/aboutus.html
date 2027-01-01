@@ -1,39 +1,63 @@
-<section class="section-pad" id="about">
+
+<section class="section-pad about-section" id="about">
   <div class="container contact-card about-card">
     <div class="row align-items-center g-5">
-      <div class="col-lg-6" data-aos="fade-right">
-        <div class="about-collage">
-      <div class="img-a">
-  <img
-    src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=800&h=650&q=80"
-    alt="People collaborating on a project"
-    loading="eager">
-</div>
 
-<div class="img-b">
-  <img
-    src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=500&h=500&q=80"
-    alt="Team working together"
-    loading="eager">
-</div>
+      <!-- Images -->
+      <div class="col-lg-6" >
+        <div class="about-collage">
+
+          <div class="img-a">
+            <img
+              src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=800&h=650&q=80"
+              alt="People collaborating on a project"
+              loading="lazy">
+          </div>
+
+          <div class="img-b">
+            <img
+              src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=500&h=500&q=80"
+              alt="Team working together"
+              loading="lazy">
+          </div>
+
+          <div class="about-image-badge">
+            <span class="about-badge-icon">
+              <i class="bi bi-heart-fill"></i>
+            </span>
+            <div>
+              <strong>Ideas Into Impact</strong>
+              <span>Powered by community</span>
+            </div>
+          </div>
+
         </div>
       </div>
 
-      <div class="col-lg-6" data-aos="fade-left">
-        <span class="eyebrow"> <i class="bi bi-lightbulb-fill"></i> About FundRise </span>
+      <!-- Content -->
+      <div class="col-lg-6" >
 
-        <h2 class="section-title mt-3 mb-3" style="font-size: clamp(1.7rem, 3vw, 2.4rem)">
+        <span class="eyebrow about-eyebrow">
+          <i class="bi bi-stars"></i>
+          About FundRise
+        </span>
+
+        <h2 class="section-title about-title mt-3 mb-3">
           Great ideas grow when people believe in them.
         </h2>
 
-        <p class="section-sub">
-          FundRise is a crowdfunding platform that connects campaign owners with backers who want to
-          support meaningful ideas and help turn projects into reality.
+        <p class="section-sub about-description">
+          FundRise is a crowdfunding platform that connects campaign
+          owners with backers who want to support meaningful ideas
+          and help turn projects into reality.
         </p>
 
-        <ul class="about-list mt-3">
+        <ul class="about-list mt-4">
+
           <li>
-            <span class="ic"><i class="bi bi-people-fill"></i></span>
+            <span class="ic">
+              <i class="bi bi-people-fill"></i>
+            </span>
             <div>
               <strong>Community Support</strong>
               <div class="text-muted small">
@@ -43,7 +67,9 @@
           </li>
 
           <li>
-            <span class="ic"><i class="bi bi-shield-check"></i></span>
+            <span class="ic">
+              <i class="bi bi-shield-check"></i>
+            </span>
             <div>
               <strong>Transparent Campaigns</strong>
               <div class="text-muted small">
@@ -53,15 +79,25 @@
           </li>
 
           <li>
-            <span class="ic"><i class="bi bi-rocket-takeoff-fill"></i></span>
+            <span class="ic">
+              <i class="bi bi-rocket-takeoff-fill"></i>
+            </span>
             <div>
               <strong>Ideas Into Reality</strong>
               <div class="text-muted small">
-                Help campaign owners move their projects forward with community funding.
+                Help campaign owners move their projects forward
+                with community funding.
               </div>
             </div>
           </li>
+
         </ul>
+
+        <a routerLink="/compaigns" class="about-cta">
+          Explore Campaigns
+          <i class="bi bi-arrow-right"></i>
+        </a>
+
       </div>
     </div>
   </div>

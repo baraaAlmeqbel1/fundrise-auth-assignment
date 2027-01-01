@@ -1,8 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { environment } from '../../environments/environment';
 import { Router } from '@angular/router';
+import { environment } from '../../environments/environment';
 
 export interface MyPledge {
   id: number;
@@ -60,13 +60,30 @@ export interface CaptureResponse {
 @Injectable({ providedIn: 'root' })
 export class BackerService {
   private apiUrl = environment.apiUrl;
+
   unreadCount = signal(0);
 
-  constructor(private http: HttpClient, private router: Router) {}
+  constructor(
+    private http: HttpClient,
+    private router: Router
+  ) {}
 
   private getHeaders(): HttpHeaders {
     const token = sessionStorage.getItem('token');
-    return new HttpHeaders({ Authorization: `Bearer ${token}` });
+
+    return new HttpHeaders({
+      Authorization: `Bearer ${token ?? ''}`
+    });
+  }
+
+  // Convert the current Backer account to CampaignOwner.
+  // IMPORTANT: confirm this route against your actual UsersController/Swagger.
+  requestCampaignOwner(): Observable<any> {
+    return this.http.post<any>(
+      `${this.apiUrl}/users/me/request-campaign-owner`,
+      {},
+      { headers: this.getHeaders() }
+    );
   }
 
   getMyPledges(): Observable<MyPledge[]> {
@@ -75,14 +92,18 @@ export class BackerService {
       { headers: this.getHeaders() }
     );
   }
-    downloadReceipt(pledgeId: number): Observable<Blob> {
+
+  downloadReceipt(pledgeId: number): Observable<Blob> {
     return this.http.get(
       `${this.apiUrl}/pledges/${pledgeId}/receipt`,
-      { headers: this.getHeaders(), responseType: 'blob' }
+      {
+        headers: this.getHeaders(),
+        responseType: 'blob'
+      }
     );
   }
 
-    getNotifications(): Observable<AppNotification[]> {
+  getNotifications(): Observable<AppNotification[]> {
     return this.http.get<AppNotification[]>(
       `${this.apiUrl}/notifications`,
       { headers: this.getHeaders() }
@@ -103,15 +124,24 @@ export class BackerService {
       { headers: this.getHeaders() }
     );
   }
-    refreshUnreadCount(): void {
+
+  refreshUnreadCount(): void {
     this.getUnreadCount().subscribe({
-      next: (response) => this.unreadCount.set(response.unreadCount),
+      next: response => this.unreadCount.set(response.unreadCount)
     });
   }
 
-    getFollowedCampaigns(): Observable<FollowedCampaign[]> {
+  getFollowedCampaigns(): Observable<FollowedCampaign[]> {
     return this.http.get<FollowedCampaign[]>(
       `${this.apiUrl}/campaigns/following`,
+      { headers: this.getHeaders() }
+    );
+  }
+
+  followCampaign(campaignId: number): Observable<unknown> {
+    return this.http.post(
+      `${this.apiUrl}/campaigns/${campaignId}/follow`,
+      {},
       { headers: this.getHeaders() }
     );
   }
@@ -123,7 +153,7 @@ export class BackerService {
     );
   }
 
-    getRewardTiers(campaignId: number): Observable<RewardTier[]> {
+  getRewardTiers(campaignId: number): Observable<RewardTier[]> {
     return this.http.get<RewardTier[]>(
       `${this.apiUrl}/campaigns/${campaignId}/tiers`
     );
@@ -149,7 +179,7 @@ export class BackerService {
     );
   }
 
-    logout(): void {
+  logout(): void {
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('user');
     this.unreadCount.set(0);

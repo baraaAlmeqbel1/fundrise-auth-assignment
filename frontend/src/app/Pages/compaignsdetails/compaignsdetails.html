@@ -1,158 +1,382 @@
+
 @if (loading) {
-  <section class="section-pad bg-white">
+  <!-- Loading State -->
+  <section class="section-pad campaign-details-page">
     <div class="container">
       <div class="placeholder-glow">
         <div class="placeholder col-3 rounded mb-4" style="height: 38px;"></div>
-        <div class="row g-5">
+
+        <div class="row g-4">
           <div class="col-lg-8">
-            <div class="placeholder col-12 rounded-4 mb-4" style="height: 400px;"></div>
-            <div class="placeholder col-6 mb-2"></div>
-            <div class="placeholder col-10"></div>
+            <div class="placeholder details-placeholder-image rounded-4 mb-4"></div>
+            <div class="placeholder col-5 mb-3"></div>
+            <div class="placeholder col-8 mb-3"></div>
+            <div class="placeholder col-12 mb-2"></div>
+            <div class="placeholder col-10 mb-2"></div>
           </div>
+
           <div class="col-lg-4">
-            <div class="placeholder col-12 rounded-4" style="height: 320px;"></div>
+            <div class="placeholder details-placeholder-card rounded-4"></div>
           </div>
         </div>
       </div>
     </div>
   </section>
 } @else if (errorMessage) {
-  <section class="section-pad">
-    <div class="container text-center">
-      <div class="alert alert-danger d-inline-block">{{ errorMessage }}</div>
-      <div class="mt-3">
-        <a routerLink="/compaigns" class="btn-hw-primary">Back to Campaigns</a>
+  <!-- Error State -->
+  <section class="section-pad campaign-details-page">
+    <div class="container">
+      <div class="details-state-card text-center">
+        <div class="details-state-icon details-error-icon">
+          <i class="bi bi-exclamation-circle"></i>
+        </div>
+
+        <h2 class="section-title">Something went wrong</h2>
+        <p class="text-muted">{{ errorMessage }}</p>
+
+        <a routerLink="/compaigns" class="btn-hw-primary">
+          <i class="bi bi-arrow-left me-2"></i>
+          Back to Campaigns
+        </a>
       </div>
     </div>
   </section>
-} @else if (campaign) {
-  <section class="section-pad bg-white">
+} @else if (notFound || !campaign) {
+  <!-- Not Found State -->
+  <section class="section-pad campaign-details-page">
     <div class="container">
-
-      <a routerLink="/compaigns" class="btn-hw-primary mb-4">
-        <i class="bi bi-arrow-left"></i>
-        Back to Campaigns
-      </a>
-
-      <div class="row g-5">
-        <div class="col-lg-8">
-
-          <img
-            [src]="campaign.image || fallbackImage"
-            (error)="onImgError($event)"
-            [alt]="campaign.title"
-            class="img-fluid rounded-4 w-100"
-            style="max-height: 440px; object-fit: cover;"
-          />
-
-          <div class="d-flex align-items-center gap-2 mt-4">
-            <span class="eyebrow d-inline-block">
-              <i class="bi bi-lightbulb-fill"></i>
-              {{ campaign.category }}
-            </span>
-            <span class="badge bg-light text-dark border">{{ campaign.status }}</span>
-          </div>
-
-          <h1 class="section-title mt-3">
-            {{ campaign.title }}
-          </h1>
-
-          <p class="text-muted">
-            {{ campaign.description }}
-          </p>
-
-          <hr class="my-4">
-
-          <h4 class="font-display fw-bold">Campaign Updates</h4>
-          @for (update of campaign.updates; track update) {
-            <div class="contact-card mb-3">
-              <i class="bi bi-megaphone-fill me-2"></i>
-              {{ update }}
-            </div>
-          } @empty {
-            <p class="text-muted small">No updates posted yet.</p>
-          }
-
-          <h4 class="font-display fw-bold mt-4">Rewards</h4>
-          @for (reward of campaign.rewards; track reward) {
-            <div class="contact-card mb-3">
-              <i class="bi bi-gift-fill me-2"></i>
-              {{ reward }}
-            </div>
-          } @empty {
-            <p class="text-muted small">No reward tiers listed yet.</p>
-          }
+      <div class="details-state-card text-center">
+        <div class="details-state-icon">
+          <i class="bi bi-search"></i>
         </div>
 
-        <div class="col-lg-4">
-          <div class="contact-card">
-            <h3 class="font-display fw-bold">
-              {{ campaign.raised | number }} JOD
-            </h3>
+        <h2 class="section-title">Campaign Not Found</h2>
+        <p class="text-muted">
+          This campaign may have been removed or the link may be incorrect.
+        </p>
 
-            <p class="text-muted">
-              raised of {{ campaign.goal | number }} JOD goal
-            </p>
-
-            <div
-              class="cause-progress-track"
-              role="progressbar"
-              [attr.aria-valuenow]="progress"
-              aria-valuemin="0"
-              aria-valuemax="100"
-            >
-              <div
-                class="cause-progress-fill"
-                [style.width.%]="progress"
-              ></div>
-            </div>
-
-            <h5 class="mt-3">{{ progress }}% funded</h5>
-
-            <hr>
-
-            <p>
-              <i class="bi bi-people-fill me-2"></i>
-              {{ campaign.backersCount | number }} backers
-            </p>
-
-            <p>
-              <i class="bi bi-person-fill me-2"></i>
-              {{ campaign.owner }}
-            </p>
-
-            <p>
-              <i class="bi bi-calendar-event me-2"></i>
-              {{ campaign.daysLeft }} days left
-            </p>
-
-            <button
-              type="button"
-              class="btn-hw-primary w-100 justify-content-center"
-              disabled
-              title="Pledge functionality will be connected next"
-            >
-              Support This Campaign
-            </button>
-
-            <small class="text-muted d-block mt-2">
-              Support will be enabled when connected to the backend.
-            </small>
-          </div>
-        </div>
+        <a routerLink="/compaigns" class="btn-hw-primary">
+          <i class="bi bi-grid me-2"></i>
+          Browse Campaigns
+        </a>
       </div>
     </div>
   </section>
 } @else {
-  <section class="section-pad">
-    <div class="container text-center">
-      <h2 class="section-title">Campaign Not Found</h2>
-      <p class="text-muted">
-        We couldn't find that campaign.
-      </p>
-      <a routerLink="/compaigns" class="btn-hw-primary">
-        Browse Campaigns
-      </a>
+  <section class="section-pad campaign-details-page" id="campaigns">
+    <div class="container">
+
+      <!-- Breadcrumb / Back -->
+      <div class="details-topbar">
+        <a routerLink="/compaigns" class="details-back-link">
+          <i class="bi bi-arrow-left"></i>
+          <span>All Campaigns</span>
+        </a>
+
+        <span class="details-top-label">
+          <i class="bi bi-heart-fill"></i>
+          Make an Impact
+        </span>
+      </div>
+
+      <div class="row g-4 g-xl-5">
+
+        <!-- Main Content -->
+        <div class="col-lg-8">
+
+          <!-- Campaign Image or Custom Fallback -->
+          <div class="details-hero-image">
+
+            @if (campaign.image && campaign.image !== fallbackImage) {
+              <img
+                [src]="campaign.image"
+                [alt]="campaign.title"
+                (error)="onImgError($event)"
+                class="details-campaign-image"
+              />
+            } @else {
+              <div class="details-image-fallback">
+                <div class="fallback-orbit fallback-orbit-one"></div>
+                <div class="fallback-orbit fallback-orbit-two"></div>
+
+                <div class="fallback-content">
+                  <span class="fallback-logo">
+                    <i class="bi bi-graph-up-arrow"></i>
+                  </span>
+
+                  <span class="fallback-brand">
+                    Fund<span>Rise</span>
+                  </span>
+
+                  <span class="fallback-caption">
+                    Every idea starts with someone who believes.
+                  </span>
+
+                  <i class="bi bi-heart-fill fallback-heart"></i>
+                </div>
+              </div>
+            }
+
+            <div class="details-image-overlay"></div>
+
+            <div class="details-image-caption">
+              <span class="details-image-category">
+                <i class="bi bi-lightbulb-fill"></i>
+                {{ campaign.category }}
+              </span>
+              <span class="details-image-status">
+                <span class="status-dot"
+                      [class.status-dot-live]="campaign.status === 'Live'"></span>
+                {{ campaign.status }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Campaign Title -->
+          <div class="details-title-area">
+            <span class="details-eyebrow">
+              <i class="bi bi-stars"></i>
+              A COMMUNITY-POWERED PROJECT
+            </span>
+
+            <h1 class="section-title details-title">
+              {{ campaign.title }}
+            </h1>
+
+            <p class="details-description">
+              {{ campaign.description || 'Every contribution can help this idea move forward.' }}
+            </p>
+          </div>
+
+          <!-- Campaign Quick Stats -->
+          <div class="details-stats">
+            <div class="details-stat">
+              <span class="details-stat-icon">
+                <i class="bi bi-cash-stack"></i>
+              </span>
+              <div>
+                <strong>{{ campaign.raised | number }} JOD</strong>
+                <span>Raised so far</span>
+              </div>
+            </div>
+
+            <div class="details-stat">
+              <span class="details-stat-icon">
+                <i class="bi bi-people"></i>
+              </span>
+              <div>
+                <strong>{{ campaign.backersCount | number }}</strong>
+                <span>Supporters</span>
+              </div>
+            </div>
+
+            <div class="details-stat">
+              <span class="details-stat-icon">
+                <i class="bi bi-calendar-check"></i>
+              </span>
+              <div>
+                <strong>{{ campaign.daysLeft }}</strong>
+                <span>Days left</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Campaign Updates -->
+          <div class="details-content-card">
+            <div class="details-section-heading">
+              <span class="details-section-icon">
+                <i class="bi bi-megaphone-fill"></i>
+              </span>
+
+              <div>
+                <h3>Campaign Updates</h3>
+                <p>Latest news and progress from this campaign.</p>
+              </div>
+            </div>
+
+            @for (update of campaign.updates; track $index) {
+              <div class="details-update-item">
+                <span class="details-timeline-dot"></span>
+                <p>{{ update }}</p>
+              </div>
+            } @empty {
+              <div class="details-empty-state">
+                <i class="bi bi-chat-square-text"></i>
+                <p>No updates posted yet.</p>
+                <span>Check back later for campaign news.</span>
+              </div>
+            }
+          </div>
+
+          <!-- Rewards -->
+          <div class="details-content-card">
+            <div class="details-section-heading">
+              <span class="details-section-icon">
+                <i class="bi bi-gift-fill"></i>
+              </span>
+
+              <div>
+                <h3>Rewards</h3>
+                <p>Explore the rewards listed for this campaign.</p>
+              </div>
+            </div>
+
+            @for (reward of campaign.rewards; track $index) {
+              <div class="details-reward-item">
+                <span class="reward-icon">
+                  <i class="bi bi-gift"></i>
+                </span>
+                <p>{{ reward }}</p>
+              </div>
+            } @empty {
+              <div class="details-empty-state">
+                <i class="bi bi-box-seam"></i>
+                <p>No reward tiers listed yet.</p>
+                <span>You can still explore and support this campaign.</span>
+              </div>
+            }
+          </div>
+
+        </div>
+
+        <!-- Support Sidebar -->
+        <div class="col-lg-4">
+          <aside class="details-support-card">
+
+            <div class="support-card-top">
+              <span class="support-card-label">
+                <i class="bi bi-heart-fill"></i>
+                Support This Idea
+              </span>
+
+              <span class="support-status"
+                    [class.support-status-live]="campaign.status === 'Live'">
+                {{ campaign.status }}
+              </span>
+            </div>
+
+            <div class="support-raised">
+              <span class="support-raised-label">Total raised</span>
+              <h2>{{ campaign.raised | number }} <span>JOD</span></h2>
+              <p>
+                Goal:
+                <strong>{{ campaign.goal | number }} JOD</strong>
+              </p>
+            </div>
+
+            <div
+              class="cause-progress-track details-progress-track"
+              role="progressbar"
+              [attr.aria-valuenow]="progress"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-label]="progress + '% of campaign goal funded'">
+
+              <div
+                class="cause-progress-fill details-progress-fill"
+                [style.width.%]="progress">
+              </div>
+            </div>
+
+            <div class="support-progress-meta">
+              <strong>{{ progress }}% funded</strong>
+              <span>{{ campaign.daysLeft }} days remaining</span>
+            </div>
+
+            <div class="support-divider"></div>
+
+            <div class="support-info-row">
+              <span class="support-info-icon">
+                <i class="bi bi-person-circle"></i>
+              </span>
+              <div>
+                <span>Campaign owner</span>
+                <strong>{{ campaign.owner }}</strong>
+              </div>
+            </div>
+
+            <div class="support-info-row">
+              <span class="support-info-icon">
+                <i class="bi bi-people-fill"></i>
+              </span>
+              <div>
+                <span>Community support</span>
+                <strong>{{ campaign.backersCount | number }} backers</strong>
+              </div>
+            </div>
+
+            <!-- Follow -->
+            <button
+              type="button"
+              class="btn-hw-primary details-follow-btn"
+              [disabled]="followLoading"
+              (click)="toggleFollow()">
+
+              @if (followLoading) {
+                <span class="spinner-border spinner-border-sm"
+                      aria-hidden="true"></span>
+                Please wait...
+              } @else if (isFollowing) {
+                <i class="bi bi-heart-fill"></i>
+                Unfollow Campaign
+              } @else {
+                <i class="bi bi-heart"></i>
+                Follow Campaign
+              }
+            </button>
+
+            @if (followMessage) {
+              <p
+                class="details-follow-message"
+                role="status"
+                [class.follow-message-success]="followMessageType === 'success'"
+                [class.follow-message-error]="followMessageType === 'error'">
+                <i
+                  class="bi"
+                  [class.bi-check-circle-fill]="followMessageType === 'success'"
+                  [class.bi-exclamation-circle-fill]="followMessageType === 'error'">
+                </i>
+                {{ followMessage }}
+              </p>
+            }
+
+            <div class="support-divider support-divider-small"></div>
+
+            <!-- Support -->
+            @if (campaign.status === 'Live') {
+              <a
+                class="btn-hw-primary details-support-btn"
+                [routerLink]="['/backer/back', campaign.id]">
+                <i class="bi bi-heart-fill"></i>
+                Support This Campaign
+                <i class="bi bi-arrow-up-right"></i>
+              </a>
+
+              <p class="support-footnote">
+                Choose your pledge amount and optional reward tier on the next page.
+              </p>
+            } @else {
+              <button
+                type="button"
+                class="btn-hw-primary details-support-btn"
+                disabled>
+                <i class="bi bi-lock-fill"></i>
+                Support Unavailable
+              </button>
+
+              <p class="support-footnote">
+                Only Live campaigns can receive pledges.
+              </p>
+            }
+
+            <div class="support-trust-note">
+              <i class="bi bi-shield-check"></i>
+              <span>Every idea deserves a chance to grow.</span>
+            </div>
+
+          </aside>
+        </div>
+      </div>
     </div>
   </section>
 }

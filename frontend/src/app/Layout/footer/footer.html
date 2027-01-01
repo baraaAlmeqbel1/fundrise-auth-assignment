@@ -3,52 +3,70 @@
   <div class="container footer-top">
     <div class="row g-4">
 
+      <!-- Brand -->
       <div class="col-lg-4 col-md-6">
-        <a class="hw-logo text-white" routerLink="/">
+        <a class="hw-logo text-white" routerLink="/" aria-label="FundRise Home">
           <span class="hw-logo-mark">
             <i class="bi bi-graph-up-arrow"></i>
           </span>
-          Fund<span class="dot">Rise</span>
+          <span>Fund<span class="dot">Rise</span></span>
         </a>
 
-        <p class="mt-3">
+        <p class="mt-3 footer-description">
           FundRise connects creators with backers to bring innovative
           ideas to life through community-powered crowdfunding.
         </p>
 
         <div class="footer-social mt-3">
-          <a href="#" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
-          <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+          <a href="#" aria-label="LinkedIn" title="LinkedIn">
+            <i class="bi bi-linkedin"></i>
+          </a>
+          <a href="#" aria-label="Instagram" title="Instagram">
+            <i class="bi bi-instagram"></i>
+          </a>
         </div>
       </div>
 
+      <!-- Quick Links -->
       <div class="col-6 col-md-3 col-lg-2">
         <h6>Quick Links</h6>
         <ul>
           <li><a class="footer-link" routerLink="/">Home</a></li>
           <li><a class="footer-link" routerLink="/about">About Us</a></li>
-          <li><a class="footer-link" routerLink="/contact">Contact</a></li>
+          <li><a class="footer-link" routerLink="/contact">Contact Us</a></li>
         </ul>
       </div>
 
+      <!-- Explore -->
       <div class="col-6 col-md-3 col-lg-2">
         <h6>Explore</h6>
         <ul>
-          <li><a class="footer-link" routerLink="/" fragment="causes">Campaigns</a></li>
-          <li><a class="footer-link" routerLink="/" fragment="how">How It Works</a></li>
-          <li><a class="footer-link" routerLink="/" fragment="testimonials">Community</a></li>
+          <li>
+            <a class="footer-link" routerLink="/compaigns">Campaigns</a>
+          </li>
+          <li>
+            <a class="footer-link" routerLink="/" fragment="how">How It Works</a>
+          </li>
+          <li>
+            <a class="footer-link" routerLink="/" fragment="causes">Featured Causes</a>
+          </li>
         </ul>
       </div>
 
+      <!-- Contact -->
       <div class="col-md-6 col-lg-4">
         <h6>Get In Touch</h6>
+
         <div class="footer-contact-item">
-          <span class="ic"><i class="bi bi-envelope-fill"></i></span>
-          <span>Contact us through our Contact page.</span>
+          <span class="ic">
+            <i class="bi bi-envelope-fill"></i>
+          </span>
+          <span>Have a question or an idea? We'd love to hear from you.</span>
         </div>
 
         <a routerLink="/contact" class="btn-hw-primary mt-3">
-          Contact FundRise <i class="bi bi-arrow-right"></i>
+          Contact FundRise
+          <i class="bi bi-arrow-right"></i>
         </a>
       </div>
     </div>

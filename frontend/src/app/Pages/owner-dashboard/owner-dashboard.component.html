@@ -1,0 +1,775 @@
+
+<div class="owner-dashboard container-fluid py-4">
+
+  <!-- Header -->
+  <div class="dashboard-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <span class="eyebrow">FUND RISE · OWNER PORTAL</span>
+      <h1 class="page-title mt-2">Campaign Owner Dashboard</h1>
+      <p class="text-muted mb-0">
+        Manage your campaigns, rewards, and campaign updates.
+      </p>
+    </div>
+
+    <button type="button" class="btn btn-primary" (click)="startCreate()">
+      <i class="bi bi-plus-lg me-2"></i>
+      Create Campaign
+    </button>
+  </div>
+
+  <!-- Messages -->
+  @if (statusMessage) {
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+      <i class="bi bi-check-circle me-2"></i>
+      {{ statusMessage }}
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Close"
+        (click)="statusMessage = ''">
+      </button>
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <i class="bi bi-exclamation-circle me-2"></i>
+      {{ errorMessage }}
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Close"
+        (click)="errorMessage = ''">
+      </button>
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (loading) {
+    <div class="loading-panel text-center py-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="text-muted mt-3 mb-0">Loading your dashboard...</p>
+    </div>
+  } @else {
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card h-100">
+          <div class="stat-icon purple">
+            <i class="bi bi-megaphone"></i>
+          </div>
+          <div>
+            <p class="stat-label">Total Campaigns</p>
+            <h3 class="stat-value">{{ campaigns.length }}</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card h-100">
+          <div class="stat-icon burgundy">
+            <i class="bi bi-cash-stack"></i>
+          </div>
+          <div>
+            <p class="stat-label">Total Raised</p>
+            <h3 class="stat-value">
+              {{ campaignsTotalRaised() | number:'1.2-2' }}
+              <small>JOD</small>
+            </h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card h-100">
+          <div class="stat-icon blue">
+            <i class="bi bi-people"></i>
+          </div>
+          <div>
+            <p class="stat-label">Total Backers</p>
+            <h3 class="stat-value">{{ campaignsTotalBackers() }}</h3>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="stat-card h-100">
+          <div class="stat-icon gold">
+            <i class="bi bi-broadcast"></i>
+          </div>
+          <div>
+            <p class="stat-label">Live Campaigns</p>
+            <h3 class="stat-value">{{ campaignsLiveCount() }}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Campaign Form -->
+    @if (showForm) {
+      <section id="create-campaign" class="dashboard-panel mb-4">
+        <div class="panel-heading">
+          <div>
+            <h2>{{ editingId !== null ? 'Edit Campaign' : 'Create Campaign' }}</h2>
+            <p class="text-muted mb-0">Complete the information below.</p>
+          </div>
+
+          <button type="button" class="btn btn-light btn-sm" (click)="cancelForm()">
+            <i class="bi bi-x-lg me-1"></i>
+            Close
+          </button>
+        </div>
+
+        <form #campaignForm="ngForm" (ngSubmit)="saveCampaign()">
+          <div class="row g-3">
+
+            <div class="col-12 col-lg-6">
+              <label for="campaignTitle" class="form-label">
+                Campaign Title <span class="required">*</span>
+              </label>
+              <input
+                id="campaignTitle"
+                name="title"
+                type="text"
+                class="form-control"
+                [(ngModel)]="draft.title"
+                #titleModel="ngModel"
+                required
+                maxlength="150"
+                placeholder="Enter campaign title">
+
+              @if (titleModel.invalid && titleModel.touched) {
+                <small class="text-danger">Title is required.</small>
+              }
+            </div>
+
+            <div class="col-12 col-lg-6">
+              <label for="campaignCategory" class="form-label">
+                Category <span class="required">*</span>
+              </label>
+              <select
+                id="campaignCategory"
+                name="categoryId"
+                class="form-select"
+                [(ngModel)]="draft.categoryId"
+                required>
+                <option [ngValue]="0" disabled>Select a category</option>
+                @for (category of categories; track category.id) {
+                  <option [ngValue]="category.id">{{ category.name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label for="campaignSummary" class="form-label">
+                Summary <span class="required">*</span>
+              </label>
+              <textarea
+                id="campaignSummary"
+                name="summary"
+                class="form-control"
+                rows="2"
+                [(ngModel)]="draft.summary"
+                #summaryModel="ngModel"
+                required
+                maxlength="300"
+                placeholder="Write a short summary"></textarea>
+
+              <div class="field-hint">{{ draft.summary.length }}/300 characters</div>
+
+              @if (summaryModel.invalid && summaryModel.touched) {
+                <small class="text-danger">Summary is required.</small>
+              }
+            </div>
+
+            <div class="col-12">
+              <label for="campaignStory" class="form-label">
+                Campaign Story <span class="required">*</span>
+              </label>
+              <textarea
+                id="campaignStory"
+                name="story"
+                class="form-control"
+                rows="6"
+                [(ngModel)]="draft.story"
+                #storyModel="ngModel"
+                required
+                placeholder="Explain the purpose of your campaign"></textarea>
+
+              @if (storyModel.invalid && storyModel.touched) {
+                <small class="text-danger">Campaign story is required.</small>
+              }
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="campaignGoal" class="form-label">
+                Funding Goal (JOD) <span class="required">*</span>
+              </label>
+              <input
+                id="campaignGoal"
+                name="goal"
+                type="number"
+                class="form-control"
+                [(ngModel)]="draft.goal"
+                min="0.01"
+                step="0.01"
+                required
+                placeholder="1000">
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label for="campaignDuration" class="form-label">
+                Duration (days) <span class="required">*</span>
+              </label>
+              <input
+                id="campaignDuration"
+                name="durationDays"
+                type="number"
+                class="form-control"
+                [(ngModel)]="draft.durationDays"
+                min="7"
+                max="60"
+                step="1"
+                required>
+              <div class="field-hint">Choose between 7 and 60 days.</div>
+            </div>
+
+            <div class="col-12">
+              <label for="campaignCover" class="form-label">
+                Cover Image <span class="optional-label">(Optional)</span>
+              </label>
+              <input
+                id="campaignCover"
+                name="coverImage"
+                type="file"
+                class="form-control"
+                accept="image/*"
+                (change)="onCoverImageSelected($event)">
+
+              @if (selectedCoverFile) {
+                <div class="field-hint mt-2">
+                  Selected file: {{ selectedCoverFile.name }}
+                </div>
+              } @else if (draft.coverImageUrl) {
+                <div class="field-hint mt-2">
+                  The current campaign image will be kept if no new image is selected.
+                </div>
+              }
+            </div>
+
+            <div class="col-12 d-flex flex-wrap gap-2 pt-2">
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="saving || campaignForm.invalid">
+                @if (saving) {
+                  <span class="spinner-border spinner-border-sm me-2"></span>
+                  Saving...
+                } @else {
+                  <i class="bi bi-check2-circle me-2"></i>
+                  {{ editingId !== null ? 'Save Changes' : 'Create Campaign' }}
+                }
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="cancelForm()"
+                [disabled]="saving">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+    }
+
+    <!-- My Campaigns -->
+    <section id="my-campaigns" class="dashboard-panel mb-4">
+      <div class="panel-heading">
+        <div>
+          <h2>My Campaigns</h2>
+          <p class="text-muted mb-0">View and manage the campaigns you have created.</p>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-sm"
+          (click)="loadDashboard()">
+          <i class="bi bi-arrow-clockwise me-1"></i>
+          Refresh
+        </button>
+      </div>
+
+      @if (campaigns.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon"><i class="bi bi-folder2-open"></i></div>
+          <h3>No campaigns yet</h3>
+          <p>Create your first campaign to get started.</p>
+          <button type="button" class="btn btn-primary" (click)="startCreate()">
+            Create Your First Campaign
+          </button>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table align-middle campaign-table">
+            <thead>
+              <tr>
+                <th>Campaign</th>
+                <th>Category</th>
+                <th>Goal</th>
+                <th>Raised</th>
+                <th>Backers</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (campaign of campaigns; track trackCampaign($index, campaign)) {
+                <tr>
+                  <td>
+                    <div class="campaign-name">{{ campaign.title }}</div>
+                    <small class="text-muted">Campaign #{{ campaign.id }}</small>
+                  </td>
+                  <td>{{ getCategoryName(campaign) }}</td>
+                  <td>{{ campaign.goal | number:'1.2-2' }} JOD</td>
+                  <td><strong>{{ campaign.totalRaised | number:'1.2-2' }} JOD</strong></td>
+                  <td>{{ campaign.backersCount }}</td>
+                  <td>
+                    <span
+                      class="status-pill"
+                      [ngClass]="'status-' + getNormalizedStatus(campaign.status)">
+                      {{ getStatusLabel(campaign.status) }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="d-flex justify-content-end flex-wrap gap-2">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-primary"
+                        (click)="selectCampaign(campaign)">
+                        <i class="bi bi-gear me-1"></i>
+                        Manage
+                      </button>
+
+                      @if (canEditCampaign(campaign)) {
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-secondary"
+                          (click)="startEdit(campaign)">
+                          <i class="bi bi-pencil me-1"></i>
+                          Edit
+                        </button>
+                      }
+
+                      @if (canSubmitCampaign(campaign)) {
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-primary"
+                          (click)="submitForReview(campaign)">
+                          <i class="bi bi-send me-1"></i>
+                          Submit
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <!-- Selected Campaign Management -->
+    @if (activeCampaign; as selectedCampaign) {
+      <section id="campaign-management" class="dashboard-panel mb-4">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">CAMPAIGN MANAGEMENT</span>
+            <h2 class="mt-2">{{ selectedCampaign.title }}</h2>
+            <p class="text-muted mb-0">
+              Manage reward tiers and publish updates for this campaign.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-light btn-sm"
+            (click)="closeCampaignManagement()">
+            <i class="bi bi-x-lg me-1"></i>
+            Close
+          </button>
+        </div>
+
+        <div class="management-tabs">
+          <button
+            type="button"
+            class="management-tab"
+            [class.active]="managementTab === 'tiers'"
+            (click)="managementTab = 'tiers'">
+            <i class="bi bi-gift me-2"></i>
+            Reward Tiers
+          </button>
+
+          <button
+            type="button"
+            class="management-tab"
+            [class.active]="managementTab === 'updates'"
+            (click)="managementTab = 'updates'">
+            <i class="bi bi-megaphone me-2"></i>
+            Campaign Updates
+          </button>
+        </div>
+
+        <!-- Reward Tiers -->
+        @if (managementTab === 'tiers') {
+          <div id="reward-tiers" class="management-content">
+            <div class="subsection-heading">
+              <div>
+                <h3>Reward Tiers</h3>
+                <p class="text-muted mb-0">Create and manage rewards offered to backers.</p>
+              </div>
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                (click)="startTierCreate()">
+                <i class="bi bi-plus-lg me-1"></i>
+                Add Reward
+              </button>
+            </div>
+
+            @if (showTierForm) {
+              <div class="form-surface mb-4">
+                <h4>{{ editingTierId !== null ? 'Edit Reward Tier' : 'New Reward Tier' }}</h4>
+
+                <form #tierNgForm="ngForm" (ngSubmit)="saveTier()">
+                  <div class="row g-3">
+                    <div class="col-12 col-md-6">
+                      <label for="tierTitle" class="form-label">
+                        Title <span class="required">*</span>
+                      </label>
+                      <input
+                        id="tierTitle"
+                        name="tierTitle"
+                        class="form-control"
+                        [(ngModel)]="tierForm.title"
+                        required
+                        maxlength="150"
+                        placeholder="For example: Supporter">
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                      <label for="tierAmount" class="form-label">
+                        Amount (JOD) <span class="required">*</span>
+                      </label>
+                      <input
+                        id="tierAmount"
+                        name="tierAmount"
+                        type="number"
+                        class="form-control"
+                        [(ngModel)]="tierForm.amount"
+                        min="0.01"
+                        step="0.01"
+                        required>
+                    </div>
+
+                    <div class="col-12">
+                      <label for="tierDescription" class="form-label">
+                        Description <span class="required">*</span>
+                      </label>
+                      <textarea
+                        id="tierDescription"
+                        name="tierDescription"
+                        class="form-control"
+                        rows="3"
+                        [(ngModel)]="tierForm.description"
+                        required
+                        placeholder="Describe the reward"></textarea>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                      <label for="tierMinAmount" class="form-label">Minimum Amount (JOD)</label>
+                      <input
+                        id="tierMinAmount"
+                        name="tierMinAmount"
+                        type="number"
+                        class="form-control"
+                        [(ngModel)]="tierForm.minAmount"
+                        min="0"
+                        step="0.01">
+                    </div>
+
+                    <div class="col-12 d-flex flex-wrap gap-2">
+                      <button
+                        type="submit"
+                        class="btn btn-primary"
+                        [disabled]="tierSaving || tierNgForm.invalid">
+                        @if (tierSaving) {
+                          <span class="spinner-border spinner-border-sm me-2"></span>
+                          Saving...
+                        } @else {
+                          {{ editingTierId !== null ? 'Save Changes' : 'Add Reward' }}
+                        }
+                      </button>
+
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        (click)="cancelTierForm()"
+                        [disabled]="tierSaving">
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            }
+
+            @if (tiersLoading) {
+              <div class="text-center py-4">
+                <div class="spinner-border spinner-border-sm text-primary"></div>
+                <p class="text-muted mt-2 mb-0">Loading reward tiers...</p>
+              </div>
+            } @else if (tiers.length === 0) {
+              <div class="empty-state compact">
+                <div class="empty-icon"><i class="bi bi-gift"></i></div>
+                <h3>No reward tiers</h3>
+                <p>Add a reward tier for your campaign.</p>
+              </div>
+            } @else {
+              <div class="table-responsive">
+                <table class="table align-middle">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Description</th>
+                      <th>Amount</th>
+                      <th class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (tier of tiers; track trackTier($index, tier)) {
+                      <tr>
+                        <td class="fw-semibold">{{ tier.title }}</td>
+                        <td>{{ tier.description }}</td>
+                        <td>{{ tier.amount | number:'1.2-2' }} JOD</td>
+                        <td>
+                          <div class="d-flex justify-content-end gap-2">
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-primary"
+                              (click)="startTierEdit(tier)"
+                              aria-label="Edit reward tier">
+                              <i class="bi bi-pencil"></i>
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-danger"
+                              (click)="deleteTier(tier.id)"
+                              aria-label="Delete reward tier">
+                              <i class="bi bi-trash"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </div>
+        }
+
+        <!-- Campaign Updates -->
+        @if (managementTab === 'updates') {
+          <div id="campaign-updates" class="management-content">
+            <div class="subsection-heading">
+              <div>
+                <h3>Campaign Updates</h3>
+                <p class="text-muted mb-0">Share news and progress with your backers.</p>
+              </div>
+              <button
+                type="button"
+                class="btn btn-primary btn-sm"
+                (click)="startUpdateCreate()">
+                <i class="bi bi-plus-lg me-1"></i>
+                Publish Update
+              </button>
+            </div>
+
+            @if (showUpdateForm) {
+              <div class="form-surface mb-4">
+                <h4>Publish a Campaign Update</h4>
+                <form #updateNgForm="ngForm" (ngSubmit)="saveUpdate()">
+                  <div class="row g-3">
+                    <div class="col-12">
+                      <label for="updateTitle" class="form-label">
+                        Update Title <span class="required">*</span>
+                      </label>
+                      <input
+                        id="updateTitle"
+                        name="updateTitle"
+                        class="form-control"
+                        [(ngModel)]="updateForm.title"
+                        required
+                        maxlength="150"
+                        placeholder="Enter an update title">
+                    </div>
+
+                    <div class="col-12">
+                      <label for="updateContent" class="form-label">
+                        Update Content <span class="required">*</span>
+                      </label>
+                      <textarea
+                        id="updateContent"
+                        name="updateContent"
+                        class="form-control"
+                        rows="5"
+                        [(ngModel)]="updateForm.content"
+                        required
+                        placeholder="Tell your backers what's new"></textarea>
+                    </div>
+
+                    <div class="col-12 d-flex flex-wrap gap-2">
+                      <button
+                        type="submit"
+                        class="btn btn-primary"
+                        [disabled]="updateSaving || updateNgForm.invalid">
+                        @if (updateSaving) {
+                          <span class="spinner-border spinner-border-sm me-2"></span>
+                          Publishing...
+                        } @else {
+                          <i class="bi bi-send me-2"></i>
+                          Publish Update
+                        }
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        (click)="cancelUpdateForm()"
+                        [disabled]="updateSaving">
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            }
+
+            @if (updatesLoading) {
+              <div class="text-center py-4">
+                <div class="spinner-border spinner-border-sm text-primary"></div>
+                <p class="text-muted mt-2 mb-0">Loading updates...</p>
+              </div>
+            } @else if (updates.length === 0) {
+              <div class="empty-state compact">
+                <div class="empty-icon"><i class="bi bi-megaphone"></i></div>
+                <h3>No updates published</h3>
+                <p>Publish your first update to keep backers informed.</p>
+              </div>
+            } @else {
+              <div class="updates-list">
+                @for (update of updates; track trackUpdate($index, update)) {
+                  <article class="update-card">
+                    <div class="update-card-icon">
+                      <i class="bi bi-megaphone"></i>
+                    </div>
+                    <div class="update-card-body">
+                      <div class="d-flex flex-wrap justify-content-between gap-2">
+                        <h4>{{ update.title }}</h4>
+                        @if (update.createdAt) {
+                          <time class="update-date">
+                            {{ update.createdAt | date:'mediumDate' }}
+                          </time>
+                        }
+                      </div>
+                      <p class="update-content">{{ update.content }}</p>
+                    </div>
+                  </article>
+                }
+              </div>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    <!-- Daily Raised -->
+    <section class="dashboard-panel mb-4">
+      <div class="panel-heading">
+        <div>
+          <h2>Daily Raised</h2>
+          <p class="text-muted mb-0">
+            Daily fundraising activity reported by the dashboard API.
+          </p>
+        </div>
+      </div>
+
+      @if (dailyRaised.length === 0) {
+        <p class="text-muted py-3 mb-0">No daily fundraising data available.</p>
+      } @else {
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th class="text-end">Amount Raised</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of dailyRaised; track trackDailyRaised($index, item)) {
+                <tr>
+                  <td>{{ item.date | date:'mediumDate' }}</td>
+                  <td class="text-end fw-semibold">
+                    {{ item.amount | number:'1.2-2' }} JOD
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <!-- Reward Tier Performance -->
+    <section class="dashboard-panel mb-4">
+      <div class="panel-heading">
+        <div>
+          <h2>Reward Tier Performance</h2>
+          <p class="text-muted mb-0">Pledges grouped by reward tier.</p>
+        </div>
+      </div>
+
+      @if (tierPledges.length === 0) {
+        <p class="text-muted py-3 mb-0">No reward tier pledge data available.</p>
+      } @else {
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Reward Tier</th>
+                <th>Pledges</th>
+                <th class="text-end">Total Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of tierPledges; track trackTierPledge($index, item)) {
+                <tr>
+                  <td>{{ item.rewardTitle }}</td>
+                  <td>{{ item.pledgesCount }}</td>
+                  <td class="text-end fw-semibold">
+                    {{ item.totalAmount | number:'1.2-2' }} JOD
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</div>
